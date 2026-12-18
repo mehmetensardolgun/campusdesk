@@ -1,0 +1,20 @@
+diff --git a/src/main/java/com/campusdesk/core/PriorityMatrix.java b/src/main/java/com/campusdesk/core/PriorityMatrix.java
+index fce47d2..beb046a 100644
+--- a/src/main/java/com/campusdesk/core/PriorityMatrix.java
++++ b/src/main/java/com/campusdesk/core/PriorityMatrix.java
+@@ -4,7 +4,14 @@ package com.campusdesk.core;
+ public final class PriorityMatrix {
+     private PriorityMatrix() { }
+ 
++    /** LOW=0, MEDIUM=1, HIGH=2: the sum (0..4) maps to P4, P4, P3, P2, P1. */
+     public static Priority priorityFor(Level impact, Level urgency) {
+-        return Priority.P4; // STUB: behaviour not implemented yet
++        int score = impact.ordinal() + urgency.ordinal();
++        return switch (score) {
++            case 4 -> Priority.P1;
++            case 3 -> Priority.P2;
++            case 2 -> Priority.P3;
++            default -> Priority.P4;
++        };
+     }
+ }

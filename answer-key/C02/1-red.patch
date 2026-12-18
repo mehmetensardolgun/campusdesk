@@ -1,0 +1,80 @@
+diff --git a/src/main/java/com/campusdesk/core/TicketValidator.java b/src/main/java/com/campusdesk/core/TicketValidator.java
+new file mode 100644
+index 0000000..02dfc9f
+--- /dev/null
++++ b/src/main/java/com/campusdesk/core/TicketValidator.java
+@@ -0,0 +1,10 @@
++package com.campusdesk.core;
++
++/** Input validation for new tickets (SR-01). */
++public final class TicketValidator {
++    private TicketValidator() { }
++
++    public static void validate(String title, String description, Category category, Level impact, Level urgency) {
++        // STUB: accepts everything
++    }
++}
+diff --git a/src/test/java/com/campusdesk/core/TicketValidatorTest.java b/src/test/java/com/campusdesk/core/TicketValidatorTest.java
+new file mode 100644
+index 0000000..5919450
+--- /dev/null
++++ b/src/test/java/com/campusdesk/core/TicketValidatorTest.java
+@@ -0,0 +1,58 @@
++package com.campusdesk.core;
++
++import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
++import static org.junit.jupiter.api.Assertions.assertEquals;
++import static org.junit.jupiter.api.Assertions.assertThrows;
++
++import org.junit.jupiter.api.Test;
++
++/** SR-01: title 3-80, description 10-2000 (after trim), category/impact/urgency mandatory. */
++class TicketValidatorTest {
++    private static final String OK_DESC = "A valid description text.";
++
++    private static String text(int n) { return "x".repeat(n); }
++
++    private static void rejected(String title, String desc, Category c, Level i, Level u) {
++        DeskException e = assertThrows(DeskException.class, () -> TicketValidator.validate(title, desc, c, i, u));
++        assertEquals(ErrorCode.VALIDATION_ERROR, e.getCode());
++    }
++
++    private static void accepted(String title, String desc) {
++        assertDoesNotThrow(() -> TicketValidator.validate(title, desc, Category.NETWORK, Level.LOW, Level.LOW));
++    }
++
++    @Test
++    void titleBoundaries() {
++        rejected(text(2), OK_DESC, Category.NETWORK, Level.LOW, Level.LOW);
++        accepted(text(3), OK_DESC);
++        accepted(text(80), OK_DESC);
++        rejected(text(81), OK_DESC, Category.NETWORK, Level.LOW, Level.LOW);
++    }
++
++    @Test
++    void titleIsTrimmedBeforeMeasuring() {
++        rejected("  ab  ", OK_DESC, Category.NETWORK, Level.LOW, Level.LOW);
++        accepted("  abc  ", OK_DESC);
++    }
++
++    @Test
++    void descriptionBoundaries() {
++        rejected("Valid title", text(9), Category.NETWORK, Level.LOW, Level.LOW);
++        accepted("Valid title", text(10));
++        accepted("Valid title", text(2000));
++        rejected("Valid title", text(2001), Category.NETWORK, Level.LOW, Level.LOW);
++    }
++
++    @Test
++    void missingTextIsRejected() {
++        rejected(null, OK_DESC, Category.NETWORK, Level.LOW, Level.LOW);
++        rejected("Valid title", null, Category.NETWORK, Level.LOW, Level.LOW);
++    }
++
++    @Test
++    void missingCategoryImpactOrUrgencyIsRejected() {
++        rejected("Valid title", OK_DESC, null, Level.LOW, Level.LOW);
++        rejected("Valid title", OK_DESC, Category.OTHER, null, Level.LOW);
++        rejected("Valid title", OK_DESC, Category.OTHER, Level.LOW, null);
++    }
++}

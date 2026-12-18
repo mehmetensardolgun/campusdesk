@@ -1,0 +1,64 @@
+diff --git a/src/main/java/com/campusdesk/core/PriorityMatrix.java b/src/main/java/com/campusdesk/core/PriorityMatrix.java
+new file mode 100644
+index 0000000..fce47d2
+--- /dev/null
++++ b/src/main/java/com/campusdesk/core/PriorityMatrix.java
+@@ -0,0 +1,10 @@
++package com.campusdesk.core;
++
++/** Decision table DT-1: priority from impact and urgency. */
++public final class PriorityMatrix {
++    private PriorityMatrix() { }
++
++    public static Priority priorityFor(Level impact, Level urgency) {
++        return Priority.P4; // STUB: behaviour not implemented yet
++    }
++}
+diff --git a/src/test/java/com/campusdesk/core/PriorityMatrixTest.java b/src/test/java/com/campusdesk/core/PriorityMatrixTest.java
+new file mode 100644
+index 0000000..df77e14
+--- /dev/null
++++ b/src/test/java/com/campusdesk/core/PriorityMatrixTest.java
+@@ -0,0 +1,42 @@
++package com.campusdesk.core;
++
++import static org.junit.jupiter.api.Assertions.assertEquals;
++
++import org.junit.jupiter.api.DisplayName;
++import org.junit.jupiter.api.Test;
++
++/** SR-02 / DT-1. Expected values are written out independently of the implementation. */
++class PriorityMatrixTest {
++
++    @Test
++    @DisplayName("DT-1: all nine impact x urgency combinations")
++    void allCombinationsFollowDecisionTable() {
++        Level[] order = {Level.HIGH, Level.MEDIUM, Level.LOW};          // rows = impact, columns = urgency
++        Priority[][] expected = {
++                {Priority.P1, Priority.P2, Priority.P3},                 // impact HIGH
++                {Priority.P2, Priority.P3, Priority.P4},                 // impact MEDIUM
++                {Priority.P3, Priority.P4, Priority.P4}};                // impact LOW
++        for (int i = 0; i < order.length; i++) {
++            for (int j = 0; j < order.length; j++) {
++                assertEquals(expected[i][j], PriorityMatrix.priorityFor(order[i], order[j]),
++                        "impact=" + order[i] + " urgency=" + order[j]);
++            }
++        }
++    }
++
++    @Test
++    void highImpactAndHighUrgencyIsP1() {
++        assertEquals(Priority.P1, PriorityMatrix.priorityFor(Level.HIGH, Level.HIGH));
++    }
++
++    @Test
++    void impactAndUrgencyAreSymmetricForMediumHigh() {
++        assertEquals(PriorityMatrix.priorityFor(Level.MEDIUM, Level.HIGH),
++                PriorityMatrix.priorityFor(Level.HIGH, Level.MEDIUM));
++    }
++
++    @Test
++    void lowImpactAndLowUrgencyIsP4() {
++        assertEquals(Priority.P4, PriorityMatrix.priorityFor(Level.LOW, Level.LOW));
++    }
++}

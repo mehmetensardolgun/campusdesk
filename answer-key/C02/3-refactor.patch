@@ -1,0 +1,43 @@
+diff --git a/src/main/java/com/campusdesk/core/TicketValidator.java b/src/main/java/com/campusdesk/core/TicketValidator.java
+index b44ddb3..0cdd8a7 100644
+--- a/src/main/java/com/campusdesk/core/TicketValidator.java
++++ b/src/main/java/com/campusdesk/core/TicketValidator.java
+@@ -5,22 +5,23 @@ public final class TicketValidator {
+     private TicketValidator() { }
+ 
+     public static void validate(String title, String description, Category category, Level impact, Level urgency) {
+-        String t = title == null ? "" : title.trim();
+-        if (t.length() < 3 || t.length() > 80) {
+-            throw new DeskException(ErrorCode.VALIDATION_ERROR, "title must be 3-80 characters");
+-        }
+-        String d = description == null ? "" : description.trim();
+-        if (d.length() < 10 || d.length() > 2000) {
+-            throw new DeskException(ErrorCode.VALIDATION_ERROR, "description must be 10-2000 characters");
+-        }
+-        if (category == null) {
+-            throw new DeskException(ErrorCode.VALIDATION_ERROR, "category is required");
+-        }
+-        if (impact == null) {
+-            throw new DeskException(ErrorCode.VALIDATION_ERROR, "impact is required");
++        requireLength("title", title, 3, 80);
++        requireLength("description", description, 10, 2000);
++        requirePresent("category", category);
++        requirePresent("impact", impact);
++        requirePresent("urgency", urgency);
++    }
++
++    private static void requireLength(String field, String value, int min, int max) {
++        int length = value == null ? 0 : value.trim().length();
++        if (length < min || length > max) {
++            throw new DeskException(ErrorCode.VALIDATION_ERROR, field + " must be " + min + "-" + max + " characters");
+         }
+-        if (urgency == null) {
+-            throw new DeskException(ErrorCode.VALIDATION_ERROR, "urgency is required");
++    }
++
++    private static void requirePresent(String field, Object value) {
++        if (value == null) {
++            throw new DeskException(ErrorCode.VALIDATION_ERROR, field + " is required");
+         }
+     }
+ }
