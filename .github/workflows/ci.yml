@@ -21,7 +21,7 @@ jobs:
             target/site/jacoco
   package:
     needs: build-test          # a failed build or test stops packaging
-    if: github.ref == 'refs/heads/main'
+    if: ${{ false }}   # DISABLED until App and /health exist (re-enable in cycle C10)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
