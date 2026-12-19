@@ -1,3 +1,6 @@
 # AI usage log (guide §14) — one row per use. Never leave empty if AI was used.
 | Date | Who | Tool | Purpose | Output adopted (file/section) | How verified | Substantial correction made |
 |---|---|---|---|---|---|---|
+| 2026-10-30 (first session) | Mehmet Ensar Dolgun | Claude (Anthropic) | Draft of method choice (Kanban), topic choice (Topic 4), proposal, process plan, requirements, models, test/CI plan | Adopted as a baseline; all `[TO BE FILLED]` fields and every "planned" statement are mine to verify and replace with real data | Read against the course guide; numbers and rules to be re-checked at each checkpoint | Pending (to be recorded at review) |
+| 2026-10-31 (first session) | Mehmet Ensar Dolgun | Claude (Anthropic) | Starter project skeleton, answer-key patches for cycles C01-C02, CI/Docker templates, evidence templates | Skeleton adopted unchanged in commit CD-SETUP; answer key used only as a reference | `mvn -B verify` run locally (BUILD SUCCESS, 2026-12-19) and CI run #2 | Yes: `package` job disabled in CD-CI-01 because the CI template was enabled too early (see defect D-01) |
+| 2026-12-19 | Mehmet Ensar Dolgun | Claude (Anthropic) | Step-by-step help installing JDK/Maven/Git and interpreting the CI failure | Installation commands; the diagnosis of CI run #1 and the CD-CI-01 fix | Ran every command myself; read the CI log | None |
