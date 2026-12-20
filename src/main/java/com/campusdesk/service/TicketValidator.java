@@ -4,25 +4,31 @@ import com.campusdesk.core.DeskException;
 import com.campusdesk.core.ErrorCode;
 
 public final class TicketValidator {
+    // SR-01 limits (characters, not trimmed).
+    private static final int TITLE_MIN = 3;
+    private static final int TITLE_MAX = 80;
+    private static final int DESCRIPTION_MIN = 10;
+    private static final int DESCRIPTION_MAX = 2000;
+
     private TicketValidator() {}
 
     public static void validate(NewTicket request) {
-        String title = request.title();
-        if (title == null || title.length() < 3 || title.length() > 80) {
-            throw invalid("title must be 3 to 80 characters");
+        requireLength("title", request.title(), TITLE_MIN, TITLE_MAX);
+        requireLength("description", request.description(), DESCRIPTION_MIN, DESCRIPTION_MAX);
+        requirePresent("category", request.category());
+        requirePresent("impact", request.impact());
+        requirePresent("urgency", request.urgency());
+    }
+
+    private static void requireLength(String field, String value, int min, int max) {
+        if (value == null || value.length() < min || value.length() > max) {
+            throw invalid(field + " must be " + min + " to " + max + " characters");
         }
-        String description = request.description();
-        if (description == null || description.length() < 10 || description.length() > 2000) {
-            throw invalid("description must be 10 to 2000 characters");
-        }
-        if (request.category() == null) {
-            throw invalid("category is required");
-        }
-        if (request.impact() == null) {
-            throw invalid("impact is required");
-        }
-        if (request.urgency() == null) {
-            throw invalid("urgency is required");
+    }
+
+    private static void requirePresent(String field, Object value) {
+        if (value == null) {
+            throw invalid(field + " is required");
         }
     }
 
