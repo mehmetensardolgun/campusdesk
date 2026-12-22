@@ -8,7 +8,20 @@ import static com.campusdesk.core.TicketStatus.NEW;
 import static com.campusdesk.core.TicketStatus.RESOLVED;
 import static com.campusdesk.core.TicketStatus.WAITING_FOR_REQUESTER;
 
+import java.util.Map;
+import java.util.Set;
+
+/** Status transition table of the SRS (state diagram, nine transitions); CLOSED and CANCELLED are terminal. */
 public final class TransitionPolicy {
+    private static final Map<TicketStatus, Set<TicketStatus>> TABLE = Map.of(
+            NEW, Set.of(ASSIGNED, CANCELLED),
+            ASSIGNED, Set.of(IN_PROGRESS, CANCELLED),
+            IN_PROGRESS, Set.of(WAITING_FOR_REQUESTER, RESOLVED),
+            WAITING_FOR_REQUESTER, Set.of(IN_PROGRESS),
+            RESOLVED, Set.of(CLOSED, IN_PROGRESS),
+            CLOSED, Set.of(),
+            CANCELLED, Set.of());
+
     private TransitionPolicy() {}
 
     public static void require(TicketStatus from, TicketStatus to) {
@@ -19,13 +32,6 @@ public final class TransitionPolicy {
     }
 
     public static boolean isAllowed(TicketStatus from, TicketStatus to) {
-        return switch (from) {
-            case NEW -> to == ASSIGNED || to == CANCELLED;
-            case ASSIGNED -> to == IN_PROGRESS || to == CANCELLED;
-            case IN_PROGRESS -> to == WAITING_FOR_REQUESTER || to == RESOLVED;
-            case WAITING_FOR_REQUESTER -> to == IN_PROGRESS;
-            case RESOLVED -> to == CLOSED || to == IN_PROGRESS;
-            case CLOSED, CANCELLED -> false;
-        };
+        return TABLE.get(from).contains(to);
     }
 }
