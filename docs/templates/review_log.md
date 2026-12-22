@@ -1,3 +1,5 @@
 # Review log
 | PR | Author | Reviewer | Concrete comments (behaviour / requirement / test / maintainability) | Outcome |
 |---|---|---|---|---|
+| commit 16679e5 (CD-12) | Yunus Eren Kasikci | Mehmet Ensar Dolgun | Behaviour: overdue strictly after the deadline, finished tickets never overdue (SR-11). Test: 13/13 pass, boundaries tested on both sides. Evidence hashes match. Maintainability: missing firstResponseDue would throw, acceptable because the service always sets it. | Approved |
+| commit 3e8b25f (CD-16) | Yunus Eren Kasikci | Mehmet Ensar Dolgun | Behaviour: closes strictly after 72 h, SYSTEM event, version +1, idempotent (SR-10). Test: 11/11 pass. Evidence hashes match after re-recording at 8e4c325. Maintainability: persistence and event naming to be handled when wiring into TicketService. | Approved |
