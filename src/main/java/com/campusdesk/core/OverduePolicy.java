@@ -7,6 +7,12 @@ public final class OverduePolicy {
     private OverduePolicy() {}
 
     public static boolean isOverdue(Ticket ticket, Instant now) {
-        return false; // RED stub (C09): the rule is not implemented yet
+        if (!ticket.getStatus().isOpenForSla()) {
+            return false;
+        }
+        if (ticket.getFirstResponseAt() == null && now.isAfter(ticket.getFirstResponseDue())) {
+            return true;
+        }
+        return now.isAfter(ticket.getResolutionDue());
     }
 }
