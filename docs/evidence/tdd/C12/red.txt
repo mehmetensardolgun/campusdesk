@@ -1,0 +1,126 @@
+﻿5d747f0389d63e8ec138586f0704cebd4088f203
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] ---------------------< com.campusdesk:campusdesk >----------------------
+[INFO] Building CampusDesk 1.0.0-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] Loaded 25007 auto-discovered prefixes for remote repository central (prefixes-central.txt)
+[INFO] 
+[INFO] --- jacoco:0.8.12:prepare-agent (prepare-agent) @ campusdesk ---
+[INFO] argLine set to -javaagent:C:\\Users\\Eren\\.m2\\repository\\org\\jacoco\\org.jacoco.agent\\0.8.12\\org.jacoco.agent-0.8.12-runtime.jar=destfile=C:\\Users\\Eren\\projects\\campusdesk\\target\\jacoco.exec
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ campusdesk ---
+[INFO] skip non existing resourceDirectory C:\Users\Eren\projects\campusdesk\src\main\resources
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ campusdesk ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ campusdesk ---
+[INFO] skip non existing resourceDirectory C:\Users\Eren\projects\campusdesk\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ campusdesk ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- surefire:3.2.5:test (default-test) @ campusdesk ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.campusdesk.core.DashboardStatsTest
+[ERROR] Tests run: 6, Failures: 5, Errors: 0, Skipped: 0, Time elapsed: 0.082 s <<< FAILURE! -- in com.campusdesk.core.DashboardStatsTest
+[ERROR] com.campusdesk.core.DashboardStatsTest.countsOnlyTicketsOverdueAtTheGivenTime -- Time elapsed: 0.031 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: <1> but was: <0>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:166)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:161)
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:632)
+	at com.campusdesk.core.DashboardStatsTest.countsOnlyTicketsOverdueAtTheGivenTime(DashboardStatsTest.java:63)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+
+[ERROR] com.campusdesk.core.DashboardStatsTest.countsTicketsByPriorityIncludingZeros -- Time elapsed: 0.003 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: <{P2=0, P1=1, P3=2, P4=0}> but was: <{}>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:182)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:177)
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1145)
+	at com.campusdesk.core.DashboardStatsTest.countsTicketsByPriorityIncludingZeros(DashboardStatsTest.java:52)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+
+[ERROR] com.campusdesk.core.DashboardStatsTest.emptyDeskShowsZeroForEveryPriority -- Time elapsed: 0.001 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: <{P2=0, P1=0, P3=0, P4=0}> but was: <{}>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:182)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:177)
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1145)
+	at com.campusdesk.core.DashboardStatsTest.emptyDeskShowsZeroForEveryPriority(DashboardStatsTest.java:83)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+
+[ERROR] com.campusdesk.core.DashboardStatsTest.countsTicketsByStatusIncludingZeros -- Time elapsed: 0.001 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: <{IN_PROGRESS=1, CLOSED=0, NEW=2, ASSIGNED=0, RESOLVED=0, CANCELLED=0, WAITING_FOR_REQUESTER=0}> but was: <{}>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:182)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:177)
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1145)
+	at com.campusdesk.core.DashboardStatsTest.countsTicketsByStatusIncludingZeros(DashboardStatsTest.java:43)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+
+[ERROR] com.campusdesk.core.DashboardStatsTest.averagesResolutionHoursOfResolvedTicketsOnly -- Time elapsed: 0.001 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: <OptionalDouble[2.75]> but was: <OptionalDouble.empty>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:182)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:177)
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1145)
+	at com.campusdesk.core.DashboardStatsTest.averagesResolutionHoursOfResolvedTicketsOnly(DashboardStatsTest.java:72)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+
+[INFO] 
+[INFO] Results:
+[INFO] 
+[ERROR] Failures: 
+[ERROR]   DashboardStatsTest.averagesResolutionHoursOfResolvedTicketsOnly:72 expected: <OptionalDouble[2.75]> but was: <OptionalDouble.empty>
+[ERROR]   DashboardStatsTest.countsOnlyTicketsOverdueAtTheGivenTime:63 expected: <1> but was: <0>
+[ERROR]   DashboardStatsTest.countsTicketsByPriorityIncludingZeros:52 expected: <{P2=0, P1=1, P3=2, P4=0}> but was: <{}>
+[ERROR]   DashboardStatsTest.countsTicketsByStatusIncludingZeros:43 expected: <{IN_PROGRESS=1, CLOSED=0, NEW=2, ASSIGNED=0, RESOLVED=0, CANCELLED=0, WAITING_FOR_REQUESTER=0}> but was: <{}>
+[ERROR]   DashboardStatsTest.emptyDeskShowsZeroForEveryPriority:83 expected: <{P2=0, P1=0, P3=0, P4=0}> but was: <{}>
+[INFO] 
+[ERROR] Tests run: 6, Failures: 5, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[ERROR] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  2.247 s
+[INFO] Finished at: 2026-12-22T13:34:42+03:00
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.2.5:test (default-test) on project campusdesk: There are test failures.
+[ERROR] 
+[ERROR] Please refer to C:\Users\Eren\projects\campusdesk\target\surefire-reports for the individual test results.
+[ERROR] Please refer to dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException
