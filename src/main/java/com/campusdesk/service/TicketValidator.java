@@ -4,7 +4,7 @@ import com.campusdesk.core.DeskException;
 import com.campusdesk.core.ErrorCode;
 
 public final class TicketValidator {
-    // SR-01 limits (characters, not trimmed).
+    // SR-01 limits in characters. The title is measured after trimming (SRS 4.6.3).
     private static final int TITLE_MIN = 3;
     private static final int TITLE_MAX = 80;
     private static final int DESCRIPTION_MIN = 10;
@@ -13,11 +13,15 @@ public final class TicketValidator {
     private TicketValidator() {}
 
     public static void validate(NewTicket request) {
-        requireLength("title", request.title(), TITLE_MIN, TITLE_MAX);
+        requireLength("title", trimmed(request.title()), TITLE_MIN, TITLE_MAX);
         requireLength("description", request.description(), DESCRIPTION_MIN, DESCRIPTION_MAX);
         requirePresent("category", request.category());
         requirePresent("impact", request.impact());
         requirePresent("urgency", request.urgency());
+    }
+
+    private static String trimmed(String value) {
+        return value == null ? null : value.trim();
     }
 
     private static void requireLength(String field, String value, int min, int max) {
