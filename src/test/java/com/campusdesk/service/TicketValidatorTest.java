@@ -67,4 +67,18 @@ class TicketValidatorTest {
     @Test void missingUrgencyIsRejected() {
         assertRejected(request(text(10), text(20), Category.NETWORK, Level.HIGH, null));
     }
+    @Test
+    void titleShorterThanThreeCharactersAfterTrimmingIsRejected() {
+        assertRejected(withTitle("  ab  "));
+    }
+
+    @Test
+    void titleOfThreeCharactersAfterTrimmingIsAccepted() {
+        assertDoesNotThrow(() -> TicketValidator.validate(withTitle("  abc  ")));
+    }
+
+    @Test
+    void titleOf80CharactersAfterTrimmingIsAccepted() {
+        assertDoesNotThrow(() -> TicketValidator.validate(withTitle(" " + text(80) + " ")));
+    }
 }
