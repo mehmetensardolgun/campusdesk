@@ -24,12 +24,8 @@ public class TicketService {
 
     /** SR-05: only the assigned agent may move an ASSIGNED ticket to IN_PROGRESS. */
     public Ticket startWork(String callerId, String ticketId, long expectedVersion) {
-        Ticket ticket = repo.findById(ticketId)
-                .orElseThrow(() -> new DeskException(ErrorCode.NOT_FOUND, "ticket " + ticketId + " not found"));
-
-        if (callerId == null || !callerId.equals(ticket.getAssigneeId())) {
-            throw new DeskException(ErrorCode.FORBIDDEN, "only the assigned agent can start work on a ticket");
-        }
+        Ticket ticket = load(ticketId);
+        requireAssignee(ticket, callerId);
         if (ticket.getStatus() != TicketStatus.ASSIGNED) {
             throw new DeskException(ErrorCode.INVALID_TRANSITION,
                     "work can only be started on an ASSIGNED ticket, not on " + ticket.getStatus());
@@ -37,13 +33,29 @@ public class TicketService {
         TransitionPolicy.require(ticket.getStatus(), TicketStatus.IN_PROGRESS);
 
         Instant now = clock.instant();
-        TicketStatus from = ticket.getStatus();
-        ticket.setStatus(TicketStatus.IN_PROGRESS);
         if (ticket.getFirstResponseAt() == null) {
             ticket.setFirstResponseAt(now);
         }
-        ticket.setVersion(ticket.getVersion() + 1);
-        ticket.addEvent(new TicketEvent("STATUS_CHANGE", now, callerId, from, TicketStatus.IN_PROGRESS, null));
+        recordChange(ticket, now, callerId, TicketStatus.IN_PROGRESS, null);
         return repo.save(ticket);
+    }
+
+    private Ticket load(String ticketId) {
+        return repo.findById(ticketId)
+                .orElseThrow(() -> new DeskException(ErrorCode.NOT_FOUND, "ticket " + ticketId + " not found"));
+    }
+
+    private static void requireAssignee(Ticket ticket, String callerId) {
+        if (callerId == null || !callerId.equals(ticket.getAssigneeId())) {
+            throw new DeskException(ErrorCode.FORBIDDEN, "only the assigned agent can act on this ticket");
+        }
+    }
+
+    /** Applies a successful state change: new status, version + 1 and one audit event (SR-13). */
+    private void recordChange(Ticket ticket, Instant at, String actorId, TicketStatus to, String note) {
+        TicketStatus from = ticket.getStatus();
+        ticket.setStatus(to);
+        ticket.setVersion(ticket.getVersion() + 1);
+        ticket.addEvent(new TicketEvent("STATUS_CHANGE", at, actorId, from, to, note));
     }
 }
