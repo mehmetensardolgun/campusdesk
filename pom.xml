@@ -18,6 +18,7 @@
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <junit.version>5.10.2</junit.version>
     <jacoco.version>0.8.12</jacoco.version>
+    <coverage.minimum>0.80</coverage.minimum>
   </properties>
 
   <dependencies>
@@ -74,19 +75,20 @@
             <phase>verify</phase>
             <goals><goal>check</goal></goals>
             <configuration>
-              <!-- Scope: business logic only (packages core and service). Exclusions: none. -->
+              <!-- Scope: business logic only (packages core and service). Exclusions: none.
+                   The scope is set by class files: a rule include on a BUNDLE matches the project name, not packages. -->
+              <includes>
+                <include>com/campusdesk/core/*</include>
+                <include>com/campusdesk/service/*</include>
+              </includes>
               <rules>
                 <rule>
                   <element>BUNDLE</element>
-                  <includes>
-                    <include>com.campusdesk.core.*</include>
-                    <include>com.campusdesk.service.*</include>
-                  </includes>
                   <limits>
                     <limit>
                       <counter>LINE</counter>
                       <value>COVEREDRATIO</value>
-                      <minimum>0.80</minimum>
+                      <minimum>${coverage.minimum}</minimum>
                     </limit>
                   </limits>
                 </rule>
