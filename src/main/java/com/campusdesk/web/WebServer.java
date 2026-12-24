@@ -1,22 +1,33 @@
 package com.campusdesk.web;
 
+import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
 import java.io.IOException;
 import java.net.InetSocketAddress;
+import java.nio.charset.StandardCharsets;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.logging.Logger;
 
-/** HTTP entry point of CampusDesk. */
+/** HTTP entry point of CampusDesk. Logs method, path and status only, never query or body (SR-18). */
 public final class WebServer {
-    private final HttpServer server;
+    private static final Logger LOGGER = Logger.getLogger(WebServer.class.getName());
 
-    private WebServer(HttpServer server) {
+    private final HttpServer server;
+    private final ExecutorService workers = Executors.newFixedThreadPool(8);
+    private final String version;
+
+    private WebServer(HttpServer server, String version) {
         this.server = server;
+        this.version = version;
     }
 
-    /** RED stub (C16): the server runs, but it knows no address yet and answers 404 to everything. */
     public static WebServer start(InetSocketAddress address, String version) throws IOException {
-        HttpServer server = HttpServer.create(address, 0);
-        server.start();
-        return new WebServer(server);
+        WebServer web = new WebServer(HttpServer.create(address, 0), version);
+        web.server.createContext("/", web::handle);
+        web.server.setExecutor(web.workers);
+        web.server.start();
+        return web;
     }
 
     public int port() {
@@ -25,5 +36,27 @@ public final class WebServer {
 
     public void stop() {
         server.stop(0);
+        workers.shutdown();
+    }
+
+    private void handle(HttpExchange exchange) throws IOException {
+        int status;
+        String body;
+        if (!exchange.getRequestURI().getPath().equals("/health")) {
+            status = 404;
+            body = "{\"error\":\"NOT_FOUND\"}";
+        } else if (!exchange.getRequestMethod().equals("GET")) {
+            status = 405;
+            body = "{\"error\":\"METHOD_NOT_ALLOWED\"}";
+        } else {
+            status = 200;
+            body = "{\"status\":\"UP\",\"version\":\"" + version + "\"}";
+        }
+        LOGGER.info(exchange.getRequestMethod() + " " + exchange.getRequestURI().getRawPath() + " " + status);
+        byte[] bytes = body.getBytes(StandardCharsets.UTF_8);
+        exchange.getResponseHeaders().set("Content-Type", "application/json");
+        exchange.sendResponseHeaders(status, bytes.length);
+        exchange.getResponseBody().write(bytes);
+        exchange.close();
     }
 }
