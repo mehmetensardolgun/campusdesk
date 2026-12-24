@@ -18,7 +18,8 @@ public class TicketService {
 
     private static final Set<TicketStatus> ASSIGNABLE =
             EnumSet.of(TicketStatus.NEW, TicketStatus.ASSIGNED, TicketStatus.IN_PROGRESS);
-
+    /** SR-06, assumption A-03: an agent holds at most this many active tickets. */
+    private static final int MAX_ACTIVE_TICKETS = 5;
     private final TicketRepository repo;
     private final UserDirectory users;
     private final Clock clock;
@@ -60,9 +61,9 @@ public class TicketService {
 
         boolean sameAgentHoldsIt = assigneeId.equals(ticket.getAssigneeId()) && ticket.getStatus().countsForWorkload();
         long active = repo.countActiveAssignedTo(assigneeId) - (sameAgentHoldsIt ? 1 : 0);
-        if (active >= 5) {
-            throw new DeskException(ErrorCode.WORKLOAD_LIMIT, "the agent already has 5 active tickets");
-        }
+        if (active >= MAX_ACTIVE_TICKETS) {
+            throw new DeskException(ErrorCode.WORKLOAD_LIMIT,
+                    "the agent already has " + MAX_ACTIVE_TICKETS + " active tickets");        }
 
         TicketStatus to = ticket.getStatus() == TicketStatus.NEW ? TicketStatus.ASSIGNED : ticket.getStatus();
         ticket.setAssigneeId(assigneeId);
