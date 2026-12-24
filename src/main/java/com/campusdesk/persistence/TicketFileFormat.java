@@ -55,16 +55,16 @@ final class TicketFileFormat {
                 constant(Level.class, p.getProperty("urgency")), constant(Priority.class, p.getProperty("priority")),
                 p.getProperty("requesterId"), instant(p.getProperty("createdAt")),
                 instant(p.getProperty("firstResponseDue")), instant(p.getProperty("resolutionDue")));
-        t.setStatus(constant(TicketStatus.class, p.getProperty("status")));
+        t.setStatus(constant(TicketStatus.class, p.getProperty("status", "NEW")));
         t.setAssigneeId(p.getProperty("assigneeId"));
         t.setFirstResponseAt(instant(p.getProperty("firstResponseAt")));
         t.setResolvedAt(instant(p.getProperty("resolvedAt")));
         t.setResolutionNote(p.getProperty("resolutionNote"));
         t.setWaitReason(p.getProperty("waitReason"));
-        t.setReopenCount(Integer.parseInt(p.getProperty("reopenCount")));
+        t.setReopenCount(Integer.parseInt(p.getProperty("reopenCount", "0")));
         t.setOverdueFlagged(Boolean.parseBoolean(p.getProperty("overdueFlagged")));
-        t.setVersion(Long.parseLong(p.getProperty("version")));
-        for (int i = 0; i < Integer.parseInt(p.getProperty("events")); i++) {
+        t.setVersion(Long.parseLong(p.getProperty("version", "0")));
+        for (int i = 0; i < Integer.parseInt(p.getProperty("events", "0")); i++) {
             String prefix = "event." + i + ".";
             t.addEvent(new TicketEvent(p.getProperty(prefix + "type"), instant(p.getProperty(prefix + "at")),
                     p.getProperty(prefix + "actorId"), constant(TicketStatus.class, p.getProperty(prefix + "from")),
