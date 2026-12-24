@@ -39,7 +39,10 @@ public class TicketService {
         recordChange(ticket, now, callerId, TicketStatus.IN_PROGRESS, null);
         return repo.save(ticket);
     }
-
+    /** SR-06: first version is a deliberately wrong stub (RED). */
+    public Ticket assign(String callerId, String ticketId, String assigneeId, long expectedVersion) {
+        return repo.findById(ticketId).orElse(null);
+    }
     private Ticket load(String ticketId) {
         return repo.findById(ticketId)
                 .orElseThrow(() -> new DeskException(ErrorCode.NOT_FOUND, "ticket " + ticketId + " not found"));
