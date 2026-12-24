@@ -1,6 +1,7 @@
 services:
   campusdesk:
     build: .
+    image: campusdesk:${CAMPUSDESK_VERSION:-latest}   # rollback: set an earlier tag and run "docker compose up -d --no-build"
     ports: ["8080:8080"]
     environment:
       PORT: "8080"

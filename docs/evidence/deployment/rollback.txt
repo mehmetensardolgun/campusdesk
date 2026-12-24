@@ -1,0 +1,14 @@
+revision: 17d3e93c9a644ded3a7ff088b712a9543c7ee84c
+started:  2026-12-24 13:50:18
+--- 1. previous version 0.9.0
+running: campusdesk:0.9.0 Up 10 seconds (healthy)
+health:  {"status":"UP","version":"1.0.0-SNAPSHOT"}
+--- 2. update to 0.9.1
+running: campusdesk:0.9.1 Up 10 seconds (healthy)
+health:  {"status":"UP","version":"1.0.0-SNAPSHOT"}
+--- 3. rollback to 0.9.0
+running: campusdesk:0.9.0 Up 10 seconds (healthy)
+health:  {"status":"UP","version":"1.0.0-SNAPSHOT"}
+data file after the rollback: kept
+finished: 2026-12-24 13:50:59
+RESULT: rollback rehearsal passed
