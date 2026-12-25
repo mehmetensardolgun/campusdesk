@@ -12,7 +12,7 @@ import java.time.Clock;
 import java.time.Instant;
 import java.util.EnumSet;
 import java.util.Set;
-
+import com.campusdesk.core.Priority;
 /** Application service. C05 (SR-05) and C06 (SR-06). */
 public class TicketService {
 
@@ -70,7 +70,11 @@ public class TicketService {
         recordChange(ticket, clock.instant(), callerId, to, "assigned to " + assigneeId);
         return repo.save(ticket);
     }
-
+    public Ticket create(String callerId, NewTicket request) {
+        Instant now = clock.instant();
+        return new Ticket("T-STUB", request.title(), request.description(), request.category(),
+                request.impact(), request.urgency(), Priority.P4, callerId, now, now, now);
+    }
     private Ticket load(String ticketId) {
         return repo.findById(ticketId)
                 .orElseThrow(() -> new DeskException(ErrorCode.NOT_FOUND, "ticket " + ticketId + " not found"));
