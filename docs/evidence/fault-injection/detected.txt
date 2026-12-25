@@ -1,0 +1,177 @@
+﻿fa22a689646e340538bfbe111f2438aae424973b
+diff --git a/src/main/java/com/campusdesk/core/OverduePolicy.java b/src/main/java/com/campusdesk/core/OverduePolicy.java
+index 01fb41f..afdbb48 100644
+--- a/src/main/java/com/campusdesk/core/OverduePolicy.java
++++ b/src/main/java/com/campusdesk/core/OverduePolicy.java
+@@ -12,7 +12,7 @@ public final class OverduePolicy {
+     }
+ 
+     private static boolean missedFirstResponse(Ticket ticket, Instant now) {
+-        return ticket.getFirstResponseAt() == null && now.isAfter(ticket.getFirstResponseDue());
++        return ticket.getFirstResponseAt() == null && !now.isBefore(ticket.getFirstResponseDue());
+     }
+ 
+     private static boolean missedResolution(Ticket ticket, Instant now) {
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] ---------------------< com.campusdesk:campusdesk >----------------------
+[INFO] Building CampusDesk 1.0.0-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] Loaded 25052 auto-discovered prefixes for remote repository central (prefixes-central.txt)
+[INFO] 
+[INFO] --- jacoco:0.8.12:prepare-agent (prepare-agent) @ campusdesk ---
+[INFO] argLine set to -javaagent:C:\\Users\\Eren\\.m2\\repository\\org\\jacoco\\org.jacoco.agent\\0.8.12\\org.jacoco.agent-0.8.12-runtime.jar=destfile=C:\\Users\\Eren\\campusdesk-clean\\target\\jacoco.exec
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ campusdesk ---
+[INFO] skip non existing resourceDirectory C:\Users\Eren\campusdesk-clean\src\main\resources
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ campusdesk ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 31 source files with javac [debug release 21] to target\classes
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ campusdesk ---
+[INFO] skip non existing resourceDirectory C:\Users\Eren\campusdesk-clean\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ campusdesk ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 19 source files with javac [debug release 21] to target\test-classes
+[INFO] 
+[INFO] --- surefire:3.2.5:test (default-test) @ campusdesk ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.campusdesk.AppTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.076 s -- in com.campusdesk.AppTest
+[INFO] Running com.campusdesk.core.AutoClosePolicyTest
+[INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.150 s -- in com.campusdesk.core.AutoClosePolicyTest
+[INFO] Running com.campusdesk.core.DashboardStatsTest
+[ERROR] Tests run: 6, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.043 s <<< FAILURE! -- in com.campusdesk.core.DashboardStatsTest
+[ERROR] com.campusdesk.core.DashboardStatsTest.countsOnlyTicketsOverdueAtTheGivenTime -- Time elapsed: 0.023 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: <1> but was: <2>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:166)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:161)
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:632)
+	at com.campusdesk.core.DashboardStatsTest.countsOnlyTicketsOverdueAtTheGivenTime(DashboardStatsTest.java:63)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+
+[INFO] Running com.campusdesk.core.OverduePolicyTest
+[ERROR] Tests run: 13, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.035 s <<< FAILURE! -- in com.campusdesk.core.OverduePolicyTest
+[ERROR] com.campusdesk.core.OverduePolicyTest.notOverdueExactlyAtFirstResponseDeadline -- Time elapsed: 0.002 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: <false> but was: <true>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertFalse.failNotFalse(AssertFalse.java:63)
+	at org.junit.jupiter.api.AssertFalse.assertFalse(AssertFalse.java:36)
+	at org.junit.jupiter.api.AssertFalse.assertFalse(AssertFalse.java:31)
+	at org.junit.jupiter.api.Assertions.assertFalse(Assertions.java:231)
+	at com.campusdesk.core.OverduePolicyTest.notOverdueExactlyAtFirstResponseDeadline(OverduePolicyTest.java:36)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+
+[INFO] Running com.campusdesk.core.PriorityPolicyTest
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.086 s -- in com.campusdesk.core.PriorityPolicyTest
+[INFO] Running com.campusdesk.core.SlaPolicyTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.033 s -- in com.campusdesk.core.SlaPolicyTest
+[INFO] Running com.campusdesk.core.TransitionPolicyTest
+[INFO] Tests run: 49, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.107 s -- in com.campusdesk.core.TransitionPolicyTest
+[INFO] Running com.campusdesk.persistence.FileTicketRepositoryTest
+[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.215 s -- in com.campusdesk.persistence.FileTicketRepositoryTest
+[INFO] Running com.campusdesk.persistence.InMemoryTicketRepositoryTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.012 s -- in com.campusdesk.persistence.InMemoryTicketRepositoryTest
+[INFO] Running com.campusdesk.service.TicketServiceAssignTest
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.024 s -- in com.campusdesk.service.TicketServiceAssignTest
+[INFO] Running com.campusdesk.service.TicketServiceStartWorkTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.011 s -- in com.campusdesk.service.TicketServiceStartWorkTest
+[INFO] Running com.campusdesk.service.TicketValidatorTest
+[INFO] Tests run: 16, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.032 s -- in com.campusdesk.service.TicketValidatorTest
+[INFO] Running com.campusdesk.SkeletonTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.002 s -- in com.campusdesk.SkeletonTest
+[INFO] Running com.campusdesk.web.JsonTest
+[INFO] Tests run: 14, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.022 s -- in com.campusdesk.web.JsonTest
+[INFO] Running com.campusdesk.web.TicketApiTest
+mvn : Ara 25, 2026 11:18:38 ÍÍ com.campusdesk.web.WebServer handle
+At line:1 char:35
++ & { git rev-parse HEAD; git diff; mvn -B test } 2>&1 | Tee-Object $HO ...
++                                   ~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Ara 25, 2026 11...ebServer handle:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+INFO: POST /tickets/T-0001/assign 401
+Ara 25, 2026 11:18:38 ÍÍ com.campusdesk.web.WebServer handle
+INFO: POST /tickets/T-0001/assign 200
+Ara 25, 2026 11:18:38 ÍÍ com.campusdesk.web.WebServer handle
+INFO: POST /tickets/T-0001/assign 200
+Ara 25, 2026 11:18:38 ÍÍ com.campusdesk.web.WebServer handle
+INFO: POST /tickets/T-0001/start 403
+Ara 25, 2026 11:18:38 ÍÍ com.campusdesk.web.WebServer handle
+INFO: POST /tickets/T-9999/start 404
+Ara 25, 2026 11:18:38 ÍÍ com.campusdesk.web.WebServer handle
+INFO: POST /tickets/T-0001/start 200
+Ara 25, 2026 11:18:38 ÍÍ com.campusdesk.web.WebServer handle
+INFO: POST /tickets/T-0001/explode 404
+Ara 25, 2026 11:18:38 ÍÍ com.campusdesk.web.WebServer handle
+INFO: POST /tickets/T-0001/start 400
+Ara 25, 2026 11:18:38 ÍÍ com.campusdesk.web.WebServer handle
+INFO: POST /tickets/T-0001/start 400
+Ara 25, 2026 11:18:38 ÍÍ com.campusdesk.web.WebServer handle
+INFO: POST /tickets/T-0001/assign 401
+Ara 25, 2026 11:18:38 ÍÍ com.campusdesk.web.WebServer handle
+INFO: POST /tickets/T-0001/start 200
+Ara 25, 2026 11:18:38 ÍÍ com.campusdesk.web.WebServer handle
+SEVERE: unexpected java.lang.IllegalStateException
+Ara 25, 2026 11:18:38 ÍÍ com.campusdesk.web.WebServer handle
+INFO: POST /tickets/T-0001/start 500
+Ara 25, 2026 11:18:38 ÍÍ com.campusdesk.web.WebServer handle
+INFO: GET /tickets/T-0001/start 405
+Ara 25, 2026 11:18:38 ÍÍ com.campusdesk.web.WebServer handle
+INFO: POST /tickets/T-0001/start 400
+[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.659 s -- in com.campusdesk.web.TicketApiTest
+[INFO] Running com.campusdesk.web.WebServerTest
+Ara 25, 2026 11:18:38 ÍÍ com.campusdesk.web.WebServer handle
+INFO: POST /health 405
+Ara 25, 2026 11:18:38 ÍÍ com.campusdesk.web.WebServer handle
+INFO: GET /health 200
+Ara 25, 2026 11:18:38 ÍÍ com.campusdesk.web.WebServer handle
+INFO: GET /health 200
+Ara 25, 2026 11:18:38 ÍÍ com.campusdesk.web.WebServer handle
+INFO: POST /health 405
+Ara 25, 2026 11:18:38 ÍÍ com.campusdesk.web.WebServer handle
+INFO: GET / 404
+Ara 25, 2026 11:18:38 ÍÍ com.campusdesk.web.WebServer handle
+INFO: GET /healthy 404
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.101 s -- in com.campusdesk.web.WebServerTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[ERROR] Failures: 
+[ERROR]   DashboardStatsTest.countsOnlyTicketsOverdueAtTheGivenTime:63 expected: <1> but was: <2>
+[ERROR]   OverduePolicyTest.notOverdueExactlyAtFirstResponseDeadline:36 expected: <false> but was: <true>
+[INFO] 
+[ERROR] Tests run: 185, Failures: 2, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[ERROR] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  6.826 s
+[INFO] Finished at: 2026-12-25T11:18:39+03:00
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.2.5:test (default-test) on project campusdesk: There are test failures.
+[ERROR] 
+[ERROR] Please refer to C:\Users\Eren\campusdesk-clean\target\surefire-reports for the individual test results.
+[ERROR] Please refer to dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException

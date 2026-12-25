@@ -1,9 +1,57 @@
-# CampusDesk starter kit (answer key — AI-assisted)
+# CampusDesk
 
-This is a **skeleton + guidance**, not finished work and not your evidence.
-- `src/` skeleton: enums, ports, in-memory repository, test utilities, `pom.xml` (Java 21, JUnit 5, JaCoCo gate 80 % on core+service).
-- `answer-key/C01`, `C02`: red / green / refactor patches for the first two TDD cycles (`git apply`).
-- `docs/tdd-playbook.md`: test sketches for the remaining cycles.
-- `.github/workflows/ci.yml`, `Dockerfile`, `docker-compose.yml`: unverified templates (not executed in the authoring sandbox; Maven Central was blocked there). The `App` main class, `/health` and the HTTP layer are written by the team in later cycles.
+CampusDesk is an IT help desk for a campus. Students and staff report a problem as a ticket, a supervisor assigns it to
+an agent, and the agent solves it. The program derives the priority, watches the deadlines and closes solved tickets.
 
-Rules: commit your own RED, GREEN, REFACTOR revisions, run the real tests yourself (`mvn -B verify`) and store the real output. Log every AI use. Never submit the answer key output as your evidence.
+Semester project in Software Engineering (instructor: Umut Dokmen), developed with Kanban and XP practices
+(test-driven development, refactoring, continuous integration, peer review).
+
+Team: Yunus Eren Kasikci, Mehmet Ensar Dolgun
+
+## Start it
+
+With Docker Desktop, in this folder:
+
+```powershell
+docker compose up --build -d --wait
+```
+
+Then open http://localhost:8080/health. The full guide, also for people who do not program, is
+[docs/setup-guide.md](docs/setup-guide.md).
+
+## Build and test it
+
+Java 21 and Maven 3.9 or newer:
+
+```powershell
+mvn -B verify
+```
+
+The build fails if a test fails or if less than 80% of the lines in the packages `core` and `service` are covered.
+
+## Structure
+
+| Folder | Content |
+|---|---|
+| `src/main/java/com/campusdesk/core` | Business rules without any technology: priority, deadlines, transitions, overdue, automatic closing, dashboard figures |
+| `.../service` | `TicketService`: checks permissions and rules and stores the result |
+| `.../persistence` | Storage of the tickets, in memory or one file per ticket |
+| `.../web` | HTTP server and REST API |
+| `docs` | Requirements, guides and evidence |
+| `scripts` | Rollback rehearsal |
+
+## Documents
+
+| Document | Place |
+|---|---|
+| Requirements | [docs/srs](docs/srs) |
+| Evidence index | [docs/evidence/index.md](docs/evidence/index.md) |
+| Real test output of every TDD cycle | [docs/evidence/tdd](docs/evidence/tdd) |
+| Reviews, defects, WIP breaches, flow reviews, fault injection | [docs/templates](docs/templates) |
+| Use of AI tools | [docs/templates/ai_usage_log.md](docs/templates/ai_usage_log.md) |
+
+## Use of AI
+
+The project started from an AI-assisted starter kit: the skeleton of the code, `docs/tdd-playbook.md` and the folder
+`answer-key` with sample solutions for the first two cycles. Much of the later code was drafted with AI tools too. Every
+use, what was adopted, how it was checked and what had to be corrected is recorded in the AI usage log.
