@@ -200,4 +200,25 @@ class TicketApiTest {
         assertError(400, "VALIDATION_ERROR", send("POST", "/tickets", Fixtures.REQ1, body));
         assertEquals(0, repo.findAll().size());
     }
+
+    @Test
+    void requesterCreatesTicket() throws Exception {
+        String body = "{\"title\":\"Printer is broken\",\"description\":\"The printer shows a paper jam\","
+                + "\"category\":\"HARDWARE\",\"impact\":\"HIGH\",\"urgency\":\"HIGH\"}";
+        HttpResponse<String> response = send("POST", "/tickets", Fixtures.REQ1, body);
+        assertEquals(201, response.statusCode());
+        assertEquals("NEW", Json.read(response.body()).get("status"));
+        assertEquals("P1", Json.read(response.body()).get("priority"));
+        assertEquals(1, repo.findAll().size());
+    }
+
+    @Test
+    void ticketWithUnknownOrMissingCategoryIsRejected() throws Exception {
+        String start = "{\"title\":\"Printer is broken\",\"description\":\"The printer shows a paper jam\",";
+        String end = "\"impact\":\"LOW\",\"urgency\":\"LOW\"}";
+        assertError(400, "VALIDATION_ERROR",
+                send("POST", "/tickets", Fixtures.REQ1, start + "\"category\":\"BANANA\"," + end));
+        assertError(400, "VALIDATION_ERROR", send("POST", "/tickets", Fixtures.REQ1, start + end));
+        assertEquals(0, repo.findAll().size());
+    }
 }
