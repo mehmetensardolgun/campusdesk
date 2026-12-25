@@ -41,7 +41,7 @@ public final class TicketApi {
                 case "assign" -> service.assign(userId, ticketId, input.get("assigneeId"), version(input));
                 default -> service.startWork(userId, ticketId, version(input));
             };
-            return new Response(200, Json.write(fields(ticket)));
+            return new Response(200, TicketJson.write(ticket));
         } catch (DeskException e) {
             Map<String, Object> error = new LinkedHashMap<>();
             error.put("error", e.getCode().name());
@@ -64,30 +64,5 @@ public final class TicketApi {
         } catch (NumberFormatException e) {
             throw new DeskException(ErrorCode.VALIDATION_ERROR, "version must be a number");
         }
-    }
-
-    private static Map<String, Object> fields(Ticket t) {
-        Map<String, Object> fields = new LinkedHashMap<>();
-        fields.put("id", t.getId());
-        fields.put("title", t.getTitle());
-        fields.put("description", t.getDescription());
-        fields.put("category", t.getCategory());
-        fields.put("impact", t.getImpact());
-        fields.put("urgency", t.getUrgency());
-        fields.put("priority", t.getPriority());
-        fields.put("status", t.getStatus());
-        fields.put("requesterId", t.getRequesterId());
-        fields.put("assigneeId", t.getAssigneeId());
-        fields.put("createdAt", t.getCreatedAt());
-        fields.put("firstResponseDue", t.getFirstResponseDue());
-        fields.put("resolutionDue", t.getResolutionDue());
-        fields.put("firstResponseAt", t.getFirstResponseAt());
-        fields.put("resolvedAt", t.getResolvedAt());
-        fields.put("resolutionNote", t.getResolutionNote());
-        fields.put("waitReason", t.getWaitReason());
-        fields.put("reopenCount", t.getReopenCount());
-        fields.put("overdue", t.isOverdueFlagged());
-        fields.put("version", t.getVersion());
-        return fields;
     }
 }
