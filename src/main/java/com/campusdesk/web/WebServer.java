@@ -22,7 +22,7 @@ public final class WebServer {
         this.version = version;
     }
 
-    public static WebServer start(InetSocketAddress address, String version) throws IOException {
+    public static WebServer start(InetSocketAddress address, String version, TicketApi api) throws IOException {
         WebServer web = new WebServer(HttpServer.create(address, 0), version);
         web.server.createContext("/", web::handle);
         web.server.setExecutor(web.workers);
@@ -48,10 +48,10 @@ public final class WebServer {
 
     private Response answer(String method, String path) {
         if (!path.equals("/health")) {
-            return new Response(404, "{\"error\":\"NOT_FOUND\"}");
+            return Response.error(404, "NOT_FOUND");
         }
         if (!method.equals("GET")) {
-            return new Response(405, "{\"error\":\"METHOD_NOT_ALLOWED\"}");
+            return Response.error(405, "METHOD_NOT_ALLOWED");
         }
         return new Response(200, "{\"status\":\"UP\",\"version\":\"" + version + "\"}");
     }
@@ -63,6 +63,4 @@ public final class WebServer {
         exchange.getResponseBody().write(bytes);
         exchange.close();
     }
-
-    private record Response(int status, String json) {}
 }

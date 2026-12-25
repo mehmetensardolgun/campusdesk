@@ -3,6 +3,9 @@ package com.campusdesk.web;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 
+import com.campusdesk.persistence.InMemoryTicketRepository;
+import com.campusdesk.service.TicketService;
+import com.campusdesk.testutil.Fixtures;
 import java.io.IOException;
 import java.net.InetAddress;
 import java.net.InetSocketAddress;
@@ -12,6 +15,7 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpRequest.BodyPublishers;
 import java.net.http.HttpResponse;
 import java.net.http.HttpResponse.BodyHandlers;
+import java.time.Clock;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.logging.Handler;
@@ -45,7 +49,9 @@ class WebServerTest {
     void startServer() throws IOException {
         LOGGER.addHandler(logCollector);
         // Port 0: the operating system picks a free port, so the test never collides with a running application.
-        server = WebServer.start(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0), "1.2.3");
+        server = WebServer.start(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0), "1.2.3",
+                new TicketApi(new TicketService(new InMemoryTicketRepository(), Fixtures.users(), Clock.systemUTC()),
+                        Fixtures.users()));
     }
 
     @AfterEach
