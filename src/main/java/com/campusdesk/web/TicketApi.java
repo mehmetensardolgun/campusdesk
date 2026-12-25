@@ -41,7 +41,7 @@ public final class TicketApi {
         try {
             Map<String, String> input = read(body);
             if (create) {
-                return new Response(200, TicketJson.write(service.create(userId, newTicket(input))));
+                return new Response(201, TicketJson.write(service.create(userId, newTicket(input))));
             }
             String ticketId = action.group(1);
             Ticket ticket = switch (action.group(2)) {
@@ -66,8 +66,19 @@ public final class TicketApi {
     }
 
     private static NewTicket newTicket(Map<String, String> input) {
-        return new NewTicket(input.get("title"), input.get("description"), Category.valueOf(input.get("category")),
-                Level.valueOf(input.get("impact")), Level.valueOf(input.get("urgency")));
+        return new NewTicket(input.get("title"), input.get("description"),
+                choice(Category.class, input.get("category")), choice(Level.class, input.get("impact")),
+                choice(Level.class, input.get("urgency")));
+    }
+
+    /** Returns null for a missing or unknown name, the service rejects this as a missing field. */
+    private static <E extends Enum<E>> E choice(Class<E> type, String name) {
+        for (E value : type.getEnumConstants()) {
+            if (value.name().equals(name)) {
+                return value;
+            }
+        }
+        return null;
     }
 
     private static long version(Map<String, String> input) {
