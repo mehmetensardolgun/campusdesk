@@ -2,16 +2,24 @@ package com.campusdesk.service;
 
 import com.campusdesk.core.DeskException;
 import com.campusdesk.core.ErrorCode;
+import com.campusdesk.core.Role;
 import com.campusdesk.core.Ticket;
 import com.campusdesk.core.TicketEvent;
 import com.campusdesk.core.TicketStatus;
 import com.campusdesk.core.TransitionPolicy;
+import com.campusdesk.core.User;
 import java.time.Clock;
 import java.time.Instant;
+import java.util.EnumSet;
+import java.util.Set;
 
-/** Application service. First version: C05 (SR-05). */
+/** Application service. C05 (SR-05) and C06 (SR-06). */
 public class TicketService {
 
+    private static final Set<TicketStatus> ASSIGNABLE =
+            EnumSet.of(TicketStatus.NEW, TicketStatus.ASSIGNED, TicketStatus.IN_PROGRESS);
+    /** SR-06, assumption A-03: an agent holds at most this many active tickets. */
+    private static final int MAX_ACTIVE_TICKETS = 5;
     private final TicketRepository repo;
     private final UserDirectory users;
     private final Clock clock;
@@ -40,6 +48,29 @@ public class TicketService {
         return repo.save(ticket);
     }
 
+    /** SR-06 and FS-1: a supervisor assigns or reassigns a ticket to an agent with fewer than 5 active tickets. */
+    public Ticket assign(String callerId, String ticketId, String assigneeId, long expectedVersion) {
+        Ticket ticket = load(ticketId);
+        requireSupervisor(callerId);
+        if (!ASSIGNABLE.contains(ticket.getStatus())) {
+            throw new DeskException(ErrorCode.INVALID_TRANSITION,
+                    "a ticket in status " + ticket.getStatus() + " cannot be assigned");
+        }
+        users.find(assigneeId).filter(u -> u.role() == Role.AGENT)
+                .orElseThrow(() -> new DeskException(ErrorCode.VALIDATION_ERROR, "the assignee must be an agent"));
+
+        boolean sameAgentHoldsIt = assigneeId.equals(ticket.getAssigneeId()) && ticket.getStatus().countsForWorkload();
+        long active = repo.countActiveAssignedTo(assigneeId) - (sameAgentHoldsIt ? 1 : 0);
+        if (active >= MAX_ACTIVE_TICKETS) {
+            throw new DeskException(ErrorCode.WORKLOAD_LIMIT,
+                    "the agent already has " + MAX_ACTIVE_TICKETS + " active tickets");        }
+
+        TicketStatus to = ticket.getStatus() == TicketStatus.NEW ? TicketStatus.ASSIGNED : ticket.getStatus();
+        ticket.setAssigneeId(assigneeId);
+        recordChange(ticket, clock.instant(), callerId, to, "assigned to " + assigneeId);
+        return repo.save(ticket);
+    }
+
     private Ticket load(String ticketId) {
         return repo.findById(ticketId)
                 .orElseThrow(() -> new DeskException(ErrorCode.NOT_FOUND, "ticket " + ticketId + " not found"));
@@ -48,6 +79,13 @@ public class TicketService {
     private static void requireAssignee(Ticket ticket, String callerId) {
         if (callerId == null || !callerId.equals(ticket.getAssigneeId())) {
             throw new DeskException(ErrorCode.FORBIDDEN, "only the assigned agent can act on this ticket");
+        }
+    }
+
+    private void requireSupervisor(String callerId) {
+        boolean supervisor = users.find(callerId).map(User::role).filter(r -> r == Role.SUPERVISOR).isPresent();
+        if (!supervisor) {
+            throw new DeskException(ErrorCode.FORBIDDEN, "only a supervisor can assign tickets");
         }
     }
 
