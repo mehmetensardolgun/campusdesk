@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Version | 0.6 |
+| Version | 0.7 |
 | Status | Draft, waiting for the review by Mehmet Ensar Dolgun |
 | Date | 2026-12-25 (first draft 2026-12-24) |
 | Prepared by | Yunus Eren Kasikci. Text drafted with an AI tool (Claude Opus 5.6) from the sources below, see the AI usage log |
@@ -509,14 +509,14 @@ the assignment in the code (CD-8) can also change the agent of a ticket that is 
 
 ### S-2 The agent already has enough to do
 
-- **Start:** Cem has 4 active tickets, T-0005 and T-0006 are NEW.
-- **Normal flow:** Elif assigns T-0005 to Cem. He now has 5 active tickets. She sees that this is the limit and gives T-0006
-  to Deniz.
-- **Exceptions:** Elif tries to give T-0006 to Cem as well: `WORKLOAD_LIMIT`, T-0006 stays NEW. She assigns it to Ada:
-  `VALIDATION_ERROR`, because Ada is not an agent. Ada tries to assign it: `FORBIDDEN`.
-- **At the same time:** Two supervisors give Cem T-0005 and T-0006 in the same moment. Only one may succeed (NFR-04). Today
-  both requests could read "4 active tickets" before one of them is saved, so this case is not safe yet. (open, CD-14)
-- **End:** Cem has 5 active tickets, Deniz has T-0006.
+- **Start:** Cem has 4 active tickets, T-0005 and T-0006 are NEW. Elif wants to give him both.
+- **Normal flow:** T-0005 is assigned to Cem, he now has 5 active tickets. T-0006 is refused with `WORKLOAD_LIMIT`, because
+  the limit is reached. It stays NEW and without an agent, so Elif gives it to Deniz.
+- **Exceptions:** Elif assigns T-0006 to Ada: `VALIDATION_ERROR`, because Ada is not an agent. Ada tries to assign it:
+  `FORBIDDEN`.
+- **At the same time:** Two supervisors each give Cem another ticket in the same moment. Today both requests can see 4 active
+  tickets, both are accepted and Cem ends up with 6. This is a race condition; NFR-04 forbids it. (open, CD-14)
+- **End:** Cem has T-0005 and 5 active tickets, Deniz has T-0006.
 
 ### S-3 The problem comes back (open, CD-11)
 
@@ -539,7 +539,7 @@ the assignment in the code (CD-8) can also change the agent of a ticket that is 
 | Purpose | A supervisor gives a ticket to an agent or changes the agent |
 | Inputs | Caller, ticket ID, ID of the new agent, version of the ticket the caller has seen |
 | Precondition | The ticket is NEW, ASSIGNED or IN_PROGRESS |
-| Steps | 1. Load the ticket. 2. Check that the caller is a supervisor. 3. Compare the version (open, CD-13). 4. Check the status. 5. Check that the new person is an agent. 6. Count the active tickets of this agent, without this ticket if the agent already has it. 7. Save |
+| Steps | 1. Load the ticket. 2. Check that the caller is a supervisor. 3. Compare the version (open, CD-13). 4. Check the status. 5. Check that the new person is an agent. 6. Count the active tickets of this agent, without this ticket if the agent already has it, because then no new work is added. 7. Save |
 | Result | The ticket has the new agent, its version is one higher and it has one more history entry. NEW becomes ASSIGNED, the other statuses stay |
 | Errors, in this order | `NOT_FOUND`, `FORBIDDEN`, `CONFLICT` (open), `INVALID_TRANSITION`, `VALIDATION_ERROR`, `WORKLOAD_LIMIT` |
 | After an error | Nothing has changed |
@@ -643,6 +643,7 @@ The conditions of FS-2 as a decision table (DT-2). The status is RESOLVED in all
 | 0.4 | 2026-12-25 | Section 1 replaced by a text supplied by Yunus, corrected to match the project |
 | 0.5 | 2026-12-25 | Reasons for the clock, the file storage and Docker in section 5 written by Yunus, corrected with the AI tool |
 | 0.6 | 2026-12-25 | Proposals for points 5, 6 and 8 in section 8, based on answers by Mehmet and corrected with the AI tool; priorities of UR-05, SR-09 and SR-16 raised |
+| 0.7 | 2026-12-25 | S-2 rewritten and step 6 of FS-1 explained from the answers by Mehmet, corrected with the AI tool |
 
 There is no approved baseline yet. It will be version 1.0, after the review by Mehmet and the review in CD-27.
 
