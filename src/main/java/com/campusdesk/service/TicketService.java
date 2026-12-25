@@ -12,7 +12,9 @@ import java.time.Clock;
 import java.time.Instant;
 import java.util.EnumSet;
 import java.util.Set;
-
+import com.campusdesk.core.Priority;
+import com.campusdesk.core.PriorityPolicy;
+import com.campusdesk.core.SlaPolicy;
 /** Application service. C05 (SR-05) and C06 (SR-06). */
 public class TicketService {
 
@@ -70,7 +72,29 @@ public class TicketService {
         recordChange(ticket, clock.instant(), callerId, to, "assigned to " + assigneeId);
         return repo.save(ticket);
     }
+    /**
+     * Creates a ticket for a requester (SR-01, SR-02, SR-03).
+     * Check order (PR-1): permission (only a requester), then input validity.
+     * The title is stored trimmed. A rejected request saves nothing.
+     */
+    public Ticket create(String callerId, NewTicket request) {
+        requireRequester(callerId);
+        TicketValidator.validate(request);
+        Instant now = clock.instant();
+        Priority priority = PriorityPolicy.derive(request.impact(), request.urgency());
+        Ticket ticket = new Ticket(repo.nextId(), request.title().trim(), request.description(),
+                request.category(), request.impact(), request.urgency(), priority, callerId, now,
+                now.plus(SlaPolicy.firstResponse(priority)), now.plus(SlaPolicy.resolution(priority)));
+        ticket.addEvent(new TicketEvent("CREATED", now, callerId, null, TicketStatus.NEW, null));
+        return repo.save(ticket);
+    }
 
+    private void requireRequester(String callerId) {
+        boolean isRequester = users.find(callerId).map(u -> u.role() == Role.REQUESTER).orElse(false);
+        if (!isRequester) {
+            throw new DeskException(ErrorCode.FORBIDDEN, "only a requester can create a ticket");
+        }
+    }
     private Ticket load(String ticketId) {
         return repo.findById(ticketId)
                 .orElseThrow(() -> new DeskException(ErrorCode.NOT_FOUND, "ticket " + ticketId + " not found"));
