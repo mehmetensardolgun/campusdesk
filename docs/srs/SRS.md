@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Version | 0.7 |
+| Version | 0.8 |
 | Status | Draft, waiting for the review by Mehmet Ensar Dolgun |
 | Date | 2026-12-25 (first draft 2026-12-24) |
 | Prepared by | Yunus Eren Kasikci. Text drafted with an AI tool (Claude Opus 5.6) from the sources below, see the AI usage log |
@@ -64,12 +64,12 @@ The test users are invented, we do not store data of real people.
 ### 2.1 Client and stakeholders
 
 Our client is simulated: the coordinator of a university IT unit who wants fewer lost requests and a fair workload for the
-agents. No real IT unit is involved. The review of our rules by an independent role-player is planned (CD-27) and has not
-taken place yet.
+agents. No real IT unit is involved. In the interview on 2026-12-25 this role was played by Yunus, a member of our team. A review of
+the rules by somebody outside the team is still open (CD-27).
 
 | Stakeholder | Goal | What they may decide | Contact |
 |---|---|---|---|
-| IT coordinator (simulated client) | No lost requests, visible deadlines | Accepts or rejects changes of the rules | Role-player, to be named in CD-27 |
+| IT coordinator (simulated client) | No lost requests, visible deadlines | Accepts or rejects changes of the rules | Role played by Yunus |
 | Requester | A quick solution, a visible status | Cancels or reopens the own ticket | Volunteers in CD-28 |
 | Agent | Clear tickets, not too many at once | How a ticket is solved | Role in the simulation |
 | Supervisor | A fair workload, no missed deadlines | Who gets which ticket | Role in the simulation |
@@ -87,9 +87,16 @@ Goals that work against each other:
 
 ### 2.2 How we found the requirements
 
-So far we used one technique, document analysis: we read Topic 4 of the course guide and the AI-assisted starter guide and
-turned them into the cards on our board. The second technique is an interview with a walk through one ticket, together with
-the role-player (CD-27). It is still open, so the rules in this document are not confirmed by a client yet.
+We used two techniques:
+
+1. **Document analysis:** we read Topic 4 of the course guide and the AI-assisted starter guide and turned them into the
+   cards on our board.
+2. **Interview:** on 2026-12-25 Mehmet interviewed the simulated client, played by Yunus. The client confirmed the limit of 5
+   (SR-06) and the rules for reopening (SR-09), and decided how the escalation works (SR-16). The notes are in
+   `docs/evidence/interviews/2026-12-25-client-role-play.md`.
+
+The interview changed our plan: we wanted to raise the priority once, as soon as the first-response deadline has passed. The
+client wants to wait 24 h first and then raise it step by step.
 
 ### 2.3 Use cases
 
@@ -234,7 +241,7 @@ last moment counts: 72 h after the resolution it still works, one second later t
 - the resolution deadline has passed.
 
 "Passed" means strictly after. A P2 ticket from 09:00 is not overdue at 13:00:00, but it is at 13:00:01. The ticket gets a
-flag, its priority stays the same.
+flag. The flag alone does not change the priority, see SR-16 for what happens later.
 
 **SR-12 Two people at the same time.** Every ticket has a version number that goes up with each change. If two people
 open the same version and both change it, the first one wins and the second one gets `CONFLICT`. Without this rule the
@@ -243,9 +250,25 @@ second change would silently overwrite the first.
 **SR-13 History.** Each successful change adds one entry: when, who, old status, new status, note. A rejected attempt
 leaves no entry.
 
-**SR-16 Escalation (change request CHG-01).** This is a requested change and not decided yet. An open ticket without a
-response would go up by one priority level, only once, after its first-response deadline. Its resolution deadline would be
-calculated again from the creation time, and the history would get an ESCALATED entry.
+**SR-16 Escalation (change request CHG-01, decided on 2026-12-25, not implemented yet).** If nobody responds to an open
+ticket, its priority goes up step by step:
+
+- After the first-response deadline the ticket is only flagged (SR-11).
+- More than 24 h after this deadline the priority goes up by one level, and then by one more level every 2 h.
+- P1 is the highest level, a P1 ticket stays P1.
+- As soon as an agent starts work, the escalation stops. The priority reached so far stays.
+- Both deadlines stay as they were calculated at the creation.
+- Each step adds an ESCALATED entry to the history.
+
+Example: a P3 ticket was created on Monday at 09:00 and nobody has responded.
+
+| Time | Result |
+|---|---|
+| After Monday 17:00 | Flagged, still P3 |
+| After Tuesday 17:00 | P2 |
+| After Tuesday 19:00 | P1, no further change |
+
+"After" means strictly after, as in SR-11: at exactly Tuesday 17:00:00 the ticket is still P3.
 
 ### 3.4 Dashboard, storage and operation
 
@@ -354,7 +377,7 @@ starts with Docker Compose, and we can go back to an earlier version.
 | SR-13 | CD-17 | | Entries are written for assign and start, test of the content open |
 | SR-14 | CD-15, CD-33 | DashboardStatsTest | Rule only |
 | SR-15 | CD-18 | FileTicketRepositoryTest, InMemoryTicketRepositoryTest | Done |
-| SR-16 | CD-24 | | Not decided |
+| SR-16 | CD-24 | | Decided, not implemented |
 | SR-17 | CD-20 | WebServerTest, AppTest | Done |
 | SR-18 | CD-20 | WebServerTest, TicketApiTest | Done for the existing addresses |
 | NFR-05 | CD-19 | TicketApiTest | Done for the existing addresses |
@@ -384,11 +407,12 @@ Some cards, comments and logs refer to an earlier text. This is what they mean h
 | 3 | A title is stored with its spaces, and 10 spaces count as a description | Confirmed by Mehmet. Our suggestion to trim the title before saving is open |
 | 4 | Do the deadlines stop while a ticket waits for the requester? | No, they continue |
 | 5 | Does reopening delete the resolution time? This changes the average and the automatic closing | Proposal: the ticket loses it, otherwise an open ticket would count as resolved in the average. The old time stays in the history. To be confirmed in CD-11 |
-| 6 | What happens to a P1 ticket in an escalation? | Proposal: it stays P1, because there is no higher level, and it stays flagged as overdue. We have no notifications. To be confirmed in CD-24 |
+| 6 | What happens to a P1 ticket in an escalation? | It stays P1. Decided in the interview on 2026-12-25 |
 | 7 | Creating a ticket has no Jira card of its own | Agreed on 2026-12-25: Mehmet implements it and opens the card |
 | 8 | Which open requirements will be part of the release? | Proposal: creating, assigning, resolving and reopening with their tests, and CHG-01. If time runs out, we first drop the test with 50 assignments at once (CD-14). To be confirmed by both of us |
 | 9 | Are the priorities in section 12 right? | Proposal by Yunus, to be confirmed by Mehmet |
-| 10 | Has a client confirmed the rules? | Not yet, planned in CD-27 |
+| 10 | Has a client confirmed the rules? | SR-06, SR-09 and SR-16 were confirmed or decided by the simulated client, played by a team member. A review from outside the team is open |
+| 11 | What if the program was switched off when an escalation step was due? | Proposal: the level is calculated from the time, so the missed steps are made up for in the next run. To be confirmed in CD-24 |
 
 Closed since the first draft: Mehmet compared the transitions with the diagram of the earlier text on 2026-12-24 (comment
 on CD-6). They match; the two reassignment arrows were added here.
@@ -575,7 +599,7 @@ The conditions of FS-2 as a decision table (DT-2). The status is RESOLVED in all
   AI-assisted starter guide. "Domain" marks rules that come from the work of a help desk.
 - **Priority:** M = must be in the release, S = should be, C = could be. This is a proposal by Yunus, Mehmet has not confirmed
   it yet.
-- **Version:** all requirements are in version 1, none has been changed since the backlog was imported.
+- **Version:** SR-16 is in version 2, its rule was changed in the interview on 2026-12-25. All others are in version 1.
 - **Status and tests** are in section 6, the **acceptance criteria** are on the Jira cards named there.
 
 | ID | Type | Source | Reason | Priority | Depends on | Verified by |
@@ -602,7 +626,7 @@ The conditions of FS-2 as a decision table (DT-2). The status is RESOLVED in all
 | SR-13 | S, F | B | It must be clear who did what | M | SR-04 | Service test |
 | SR-14 | S, F | G4 | The figures for UR-06 | S | SR-11 | Unit test |
 | SR-15 | S, F | B | A restart must not delete the tickets | M | - | Integration test |
-| SR-16 | S, F | G4, change | Forgotten tickets get attention. The course also asks for a change of an implemented rule | M | SR-03, SR-11 | Not decided |
+| SR-16 | S, F | G4, client | Forgotten tickets get attention. The course also asks for a change of an implemented rule | M | SR-03, SR-11 | Service test |
 | SR-17 | S, F | G | The operator sees if the system runs | M | - | Integration test |
 | SR-18 | S, N | G | Tickets can contain private things | M | - | Integration test |
 | NFR-01, NFR-02 | S, N | B | Waiting is annoying | S | SR-14, UR-01 | Measurement |
@@ -644,14 +668,15 @@ The conditions of FS-2 as a decision table (DT-2). The status is RESOLVED in all
 | 0.5 | 2026-12-25 | Reasons for the clock, the file storage and Docker in section 5 written by Yunus, corrected with the AI tool |
 | 0.6 | 2026-12-25 | Proposals for points 5, 6 and 8 in section 8, based on answers by Mehmet and corrected with the AI tool; priorities of UR-05, SR-09 and SR-16 raised |
 | 0.7 | 2026-12-25 | S-2 rewritten and step 6 of FS-1 explained from the answers by Mehmet, corrected with the AI tool |
+| 0.8 | 2026-12-25 | Interview with the simulated client added, SR-16 decided, CHG-01 updated |
 
-There is no approved baseline yet. It will be version 1.0, after the review by Mehmet and the review in CD-27.
+There is no approved baseline yet. It will be version 1.0, after the review by Mehmet and a review by somebody outside the team.
 
 ### 14.2 Requested changes of requirements
 
 | ID | Requested by | Reason | Affects | Impact | Decision | Implementation |
 |---|---|---|---|---|---|---|
-| CHG-01 | Change challenge of Topic 4 in the course guide | A flag alone does not help if nobody looks at it | SR-03, SR-11, SR-13, SR-16 | The tests that expect an unchanged priority must be replaced, new history entry, changed deadline | Open, to be decided in CD-27 | Not started (CD-24) |
+| CHG-01 | Change challenge of Topic 4 in the course guide, details from the simulated client | A flag alone does not help if nobody looks at it | SR-11, SR-13, SR-16 | New rule and new history entry. Tests that expect an unchanged priority of an overdue ticket must be checked and replaced where they contradict SR-16 | Accepted on 2026-12-25 by the simulated client (Yunus). First plan (one step, at once, new deadline) replaced by: 24 h, then one step every 2 h, deadlines unchanged | Not started (CD-24) |
 
 CD-31 is not in this table. There the code measured the title in the wrong way and was corrected, the requirement itself did
 not change.
