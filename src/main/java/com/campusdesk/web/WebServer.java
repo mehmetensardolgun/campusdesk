@@ -13,17 +13,22 @@ import java.util.logging.Logger;
 public final class WebServer {
     private static final Logger LOGGER = Logger.getLogger(WebServer.class.getName());
 
+    /** A longer body is cut off here and is then rejected as unreadable JSON. */
+    private static final int MAX_BODY_BYTES = 64 * 1024;
+
     private final HttpServer server;
     private final ExecutorService workers = Executors.newFixedThreadPool(8);
     private final String version;
+    private final TicketApi api;
 
-    private WebServer(HttpServer server, String version) {
+    private WebServer(HttpServer server, String version, TicketApi api) {
         this.server = server;
         this.version = version;
+        this.api = api;
     }
 
     public static WebServer start(InetSocketAddress address, String version, TicketApi api) throws IOException {
-        WebServer web = new WebServer(HttpServer.create(address, 0), version);
+        WebServer web = new WebServer(HttpServer.create(address, 0), version, api);
         web.server.createContext("/", web::handle);
         web.server.setExecutor(web.workers);
         web.server.start();
@@ -41,12 +46,26 @@ public final class WebServer {
 
     private void handle(HttpExchange exchange) throws IOException {
         String method = exchange.getRequestMethod();
-        Response response = answer(method, exchange.getRequestURI().getPath());
+        Response response;
+        try {
+            response = answer(exchange);
+        } catch (RuntimeException e) {
+            // Only the type is logged: the message of an exception may contain ticket content.
+            LOGGER.severe("unexpected " + e.getClass().getName());
+            response = Response.error(500, "INTERNAL_ERROR");
+        }
         LOGGER.info(method + " " + exchange.getRequestURI().getRawPath() + " " + response.status());
         send(exchange, response);
     }
 
-    private Response answer(String method, String path) {
+    private Response answer(HttpExchange exchange) throws IOException {
+        String method = exchange.getRequestMethod();
+        String path = exchange.getRequestURI().getPath();
+        if (path.startsWith("/tickets/")) {
+            String userId = exchange.getRequestHeaders().getFirst("X-User-Id");
+            String body = new String(exchange.getRequestBody().readNBytes(MAX_BODY_BYTES), StandardCharsets.UTF_8);
+            return api.answer(method, path, userId, body);
+        }
         if (!path.equals("/health")) {
             return Response.error(404, "NOT_FOUND");
         }

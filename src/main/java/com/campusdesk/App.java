@@ -30,7 +30,7 @@ public final class App {
     }
 
     static Path dataFolder(Map<String, String> environment) {
-        return Path.of("."); // RED stub (C17)
+        return Path.of(environment.getOrDefault("DATA_DIR", "data/tickets"));
     }
 
     /** The version is written into the jar by Maven; it is missing when the classes run without the jar. */
