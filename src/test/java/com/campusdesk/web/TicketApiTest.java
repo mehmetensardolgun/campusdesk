@@ -192,4 +192,12 @@ class TicketApiTest {
         assertEquals("Title " + MARKER, Json.read(response.body()).get("title"));
         assertEquals(List.of("POST /tickets/T-0001/assign 200 null"), log);
     }
+
+    @Test
+    void ticketWithTooShortTitleIsRejected() throws Exception {
+        String body = "{\"title\":\"PC\",\"description\":\"The printer shows a paper jam\","
+                + "\"category\":\"HARDWARE\",\"impact\":\"LOW\",\"urgency\":\"LOW\"}";
+        assertError(400, "VALIDATION_ERROR", send("POST", "/tickets", Fixtures.REQ1, body));
+        assertEquals(0, repo.findAll().size());
+    }
 }
