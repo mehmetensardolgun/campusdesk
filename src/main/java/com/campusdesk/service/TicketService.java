@@ -72,6 +72,11 @@ public class TicketService {
         recordChange(ticket, clock.instant(), callerId, to, "assigned to " + assigneeId);
         return repo.save(ticket);
     }
+    /**
+     * Creates a ticket for a requester (SR-01, SR-02, SR-03).
+     * Check order (PR-1): permission (only a requester), then input validity.
+     * The title is stored trimmed. A rejected request saves nothing.
+     */
     public Ticket create(String callerId, NewTicket request) {
         requireRequester(callerId);
         TicketValidator.validate(request);
