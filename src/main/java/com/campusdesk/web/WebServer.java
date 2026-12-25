@@ -61,7 +61,7 @@ public final class WebServer {
     private Response answer(HttpExchange exchange) throws IOException {
         String method = exchange.getRequestMethod();
         String path = exchange.getRequestURI().getPath();
-        if (path.startsWith("/tickets/")) {
+        if (path.equals("/tickets") || path.startsWith("/tickets/")) {
             String userId = exchange.getRequestHeaders().getFirst("X-User-Id");
             String body = new String(exchange.getRequestBody().readNBytes(MAX_BODY_BYTES), StandardCharsets.UTF_8);
             return api.answer(method, path, userId, body);
