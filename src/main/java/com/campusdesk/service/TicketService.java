@@ -13,6 +13,8 @@ import java.time.Instant;
 import java.util.EnumSet;
 import java.util.Set;
 import com.campusdesk.core.Priority;
+import com.campusdesk.core.PriorityPolicy;
+import com.campusdesk.core.SlaPolicy;
 /** Application service. C05 (SR-05) and C06 (SR-06). */
 public class TicketService {
 
@@ -71,9 +73,22 @@ public class TicketService {
         return repo.save(ticket);
     }
     public Ticket create(String callerId, NewTicket request) {
+        requireRequester(callerId);
+        TicketValidator.validate(request);
         Instant now = clock.instant();
-        return new Ticket("T-STUB", request.title(), request.description(), request.category(),
-                request.impact(), request.urgency(), Priority.P4, callerId, now, now, now);
+        Priority priority = PriorityPolicy.derive(request.impact(), request.urgency());
+        Ticket ticket = new Ticket(repo.nextId(), request.title().trim(), request.description(),
+                request.category(), request.impact(), request.urgency(), priority, callerId, now,
+                now.plus(SlaPolicy.firstResponse(priority)), now.plus(SlaPolicy.resolution(priority)));
+        ticket.addEvent(new TicketEvent("CREATED", now, callerId, null, TicketStatus.NEW, null));
+        return repo.save(ticket);
+    }
+
+    private void requireRequester(String callerId) {
+        boolean isRequester = users.find(callerId).map(u -> u.role() == Role.REQUESTER).orElse(false);
+        if (!isRequester) {
+            throw new DeskException(ErrorCode.FORBIDDEN, "only a requester can create a ticket");
+        }
     }
     private Ticket load(String ticketId) {
         return repo.findById(ticketId)
