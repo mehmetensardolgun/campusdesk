@@ -21,7 +21,8 @@ public class TicketService {
     private static final Set<TicketStatus> ASSIGNABLE =
             EnumSet.of(TicketStatus.NEW, TicketStatus.ASSIGNED, TicketStatus.IN_PROGRESS);
     /** SR-06, assumption A-03: an agent holds at most this many active tickets. */
-    private static final int MAX_ACTIVE_TICKETS = 5;
+    private static final int MAX_ACTIVE_TICKETS = 5;    /** SR-07: the resolution note needs at least this many characters after trimming. */
+    private static final int MIN_NOTE_LENGTH = 10;
     private final TicketRepository repo;
     private final UserDirectory users;
     private final Clock clock;
@@ -96,8 +97,8 @@ public class TicketService {
         }
         TransitionPolicy.require(ticket.getStatus(), TicketStatus.RESOLVED);
         String trimmedNote = note == null ? "" : note.trim();
-        if (trimmedNote.length() < 10) {
-            throw new DeskException(ErrorCode.VALIDATION_ERROR, "the resolution note needs at least 10 characters");
+        if (trimmedNote.length() < MIN_NOTE_LENGTH) {
+            throw new DeskException(ErrorCode.VALIDATION_ERROR, "the resolution note needs at least " + MIN_NOTE_LENGTH + " characters");
         }
         Instant now = clock.instant();
         ticket.setResolvedAt(now);
