@@ -21,7 +21,8 @@ public class TicketService {
     private static final Set<TicketStatus> ASSIGNABLE =
             EnumSet.of(TicketStatus.NEW, TicketStatus.ASSIGNED, TicketStatus.IN_PROGRESS);
     /** SR-06, assumption A-03: an agent holds at most this many active tickets. */
-    private static final int MAX_ACTIVE_TICKETS = 5;
+    private static final int MAX_ACTIVE_TICKETS = 5;    /** SR-07: the resolution note needs at least this many characters after trimming. */
+    private static final int MIN_NOTE_LENGTH = 10;
     private final TicketRepository repo;
     private final UserDirectory users;
     private final Clock clock;
@@ -88,7 +89,23 @@ public class TicketService {
         ticket.addEvent(new TicketEvent("CREATED", now, callerId, null, TicketStatus.NEW, null));
         return repo.save(ticket);
     }
-
+    public Ticket resolve(String callerId, String ticketId, String note, long expectedVersion) {
+        Ticket ticket = load(ticketId);
+        requireAssignee(ticket, callerId);
+        if (ticket.getStatus() != TicketStatus.IN_PROGRESS) {
+            throw new DeskException(ErrorCode.INVALID_TRANSITION, "only an in-progress ticket can be resolved");
+        }
+        TransitionPolicy.require(ticket.getStatus(), TicketStatus.RESOLVED);
+        String trimmedNote = note == null ? "" : note.trim();
+        if (trimmedNote.length() < MIN_NOTE_LENGTH) {
+            throw new DeskException(ErrorCode.VALIDATION_ERROR, "the resolution note needs at least " + MIN_NOTE_LENGTH + " characters");
+        }
+        Instant now = clock.instant();
+        ticket.setResolvedAt(now);
+        ticket.setResolutionNote(trimmedNote);
+        recordChange(ticket, now, callerId, TicketStatus.RESOLVED, trimmedNote);
+        return repo.save(ticket);
+    }
     private void requireRequester(String callerId) {
         boolean isRequester = users.find(callerId).map(u -> u.role() == Role.REQUESTER).orElse(false);
         if (!isRequester) {
