@@ -121,6 +121,10 @@ public class TicketService {
         ticket.setVersion(ticket.getVersion() + 1);
         ticket.addEvent(new TicketEvent("STATUS_CHANGE", at, actorId, from, to, note));
     }
+    /**
+     * Visibility (C20): a requester sees only their own tickets, an agent or a supervisor sees all.
+     * Check order (PR-1): known user, then existence, then permission.
+     */
     public Ticket get(String callerId, String ticketId) {
         User caller = requireKnownUser(callerId);
         Ticket ticket = load(ticketId);
