@@ -1,4 +1,4 @@
-﻿6bebfd50095375ffee8d8baba6754bb026247992
+﻿56acdf8332d620dec94ca2973a18f51630f3719f
 [INFO] Scanning for projects...
 [INFO] 
 [INFO] ---------------------< com.campusdesk:campusdesk >----------------------
@@ -28,7 +28,7 @@
 [INFO]  T E S T S
 [INFO] -------------------------------------------------------
 [INFO] Running com.campusdesk.core.EscalationPolicyTest
-[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.210 s -- in com.campusdesk.core.EscalationPolicyTest
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.288 s -- in com.campusdesk.core.EscalationPolicyTest
 [INFO] 
 [INFO] Results:
 [INFO] 
@@ -37,6 +37,6 @@
 [INFO] ------------------------------------------------------------------------
 [INFO] BUILD SUCCESS
 [INFO] ------------------------------------------------------------------------
-[INFO] Total time:  6.711 s
-[INFO] Finished at: 2026-12-27T02:06:26+03:00
+[INFO] Total time:  6.881 s
+[INFO] Finished at: 2026-12-27T02:17:59+03:00
 [INFO] ------------------------------------------------------------------------
