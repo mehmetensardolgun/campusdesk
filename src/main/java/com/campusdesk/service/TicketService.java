@@ -15,6 +15,7 @@ import java.util.Set;
 import com.campusdesk.core.Priority;
 import com.campusdesk.core.PriorityPolicy;
 import com.campusdesk.core.SlaPolicy;
+import java.util.List;
 /** Application service. C05 (SR-05) and C06 (SR-06). */
 public class TicketService {
 
@@ -119,5 +120,12 @@ public class TicketService {
         ticket.setStatus(to);
         ticket.setVersion(ticket.getVersion() + 1);
         ticket.addEvent(new TicketEvent("STATUS_CHANGE", at, actorId, from, to, note));
+    }
+    public Ticket get(String callerId, String ticketId) {
+        return load(ticketId);
+    }
+
+    public List<Ticket> list(String callerId) {
+        return List.of();
     }
 }
