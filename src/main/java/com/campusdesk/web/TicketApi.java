@@ -15,7 +15,7 @@ import java.util.regex.Pattern;
 
 /** Translates HTTP requests under /tickets into calls of the TicketService. */
 public final class TicketApi {
-    private static final Pattern ACTION = Pattern.compile("/tickets/([^/]+)/(assign|start)");
+    private static final Pattern ACTION = Pattern.compile("/tickets/([^/]+)/(assign|start|resolve)");
 
     private final TicketService service;
     private final UserDirectory users;
@@ -46,6 +46,7 @@ public final class TicketApi {
             String ticketId = action.group(1);
             Ticket ticket = switch (action.group(2)) {
                 case "assign" -> service.assign(userId, ticketId, input.get("assigneeId"), version(input));
+                case "resolve" -> service.resolve(userId, ticketId, input.get("note"), version(input));
                 default -> service.startWork(userId, ticketId, version(input));
             };
             return new Response(200, TicketJson.write(ticket));
