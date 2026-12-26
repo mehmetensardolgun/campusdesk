@@ -221,4 +221,15 @@ class TicketApiTest {
         assertError(400, "VALIDATION_ERROR", send("POST", "/tickets", Fixtures.REQ1, start + end));
         assertEquals(0, repo.findAll().size());
     }
+
+    @Test
+    void logDoesNotContainTheTextOfANewTicket() throws Exception {
+        String end = "\"description\":\"My password is " + MARKER + "\","
+                + "\"category\":\"ACCOUNT\",\"impact\":\"LOW\",\"urgency\":\"LOW\"}";
+        HttpResponse<String> accepted =
+                send("POST", "/tickets", Fixtures.REQ1, "{\"title\":\"Locked " + MARKER + "\"," + end);
+        assertEquals("Locked " + MARKER, Json.read(accepted.body()).get("title"));
+        send("POST", "/tickets", Fixtures.REQ1, "{\"title\":\"PC\"," + end);
+        assertEquals(List.of("POST /tickets 201 null", "POST /tickets 400 null"), log);
+    }
 }
