@@ -254,4 +254,27 @@ class TicketApiTest {
                 send("POST", "/tickets/T-0001/resolve", Fixtures.AGT1, "{\"note\":\"Done\",\"version\":0}"));
         assertEquals(TicketStatus.IN_PROGRESS, repo.findById("T-0001").orElseThrow().getStatus());
     }
+
+    @Test
+    void requesterReadsTheirTicket() throws Exception {
+        newTicket();
+        HttpResponse<String> response = send("GET", "/tickets/T-0001", Fixtures.REQ1, "");
+        assertEquals(200, response.statusCode());
+        assertEquals("T-0001", Json.read(response.body()).get("id"));
+    }
+
+    @Test
+    void ticketOfAnotherRequesterIsForbidden() throws Exception {
+        newTicket();
+        assertError(403, "FORBIDDEN", send("GET", "/tickets/T-0001", Fixtures.REQ2, ""));
+    }
+
+    @Test
+    void requesterListsOnlyTheirTickets() throws Exception {
+        newTicket();
+        repo.save(Fixtures.ticketIn("T-0002", TicketStatus.NEW, Fixtures.REQ2, null, Fixtures.T0));
+        HttpResponse<String> response = send("GET", "/tickets", Fixtures.REQ1, "");
+        assertEquals(200, response.statusCode());
+        assertEquals("[" + TicketJson.write(repo.findById("T-0001").orElseThrow()) + "]", response.body());
+    }
 }
