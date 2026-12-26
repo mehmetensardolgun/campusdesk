@@ -3,6 +3,7 @@ package com.campusdesk.web;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
 import java.io.IOException;
+import java.io.InputStream;
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
 import java.util.concurrent.ExecutorService;
@@ -66,18 +67,27 @@ public final class WebServer {
             String body = new String(exchange.getRequestBody().readNBytes(MAX_BODY_BYTES), StandardCharsets.UTF_8);
             return api.answer(method, path, userId, body);
         }
-        if (!path.equals("/health")) {
+        if (!path.equals("/") && !path.equals("/health")) {
             return Response.error(404, "NOT_FOUND");
         }
         if (!method.equals("GET")) {
             return Response.error(405, "METHOD_NOT_ALLOWED");
         }
+        if (path.equals("/")) {
+            return new Response(200, "text/html; charset=utf-8", page());
+        }
         return new Response(200, "{\"status\":\"UP\",\"version\":\"" + version + "\"}");
     }
 
+    private static String page() throws IOException {
+        try (InputStream file = WebServer.class.getResourceAsStream("/index.html")) {
+            return new String(file.readAllBytes(), StandardCharsets.UTF_8);
+        }
+    }
+
     private static void send(HttpExchange exchange, Response response) throws IOException {
-        byte[] bytes = response.json().getBytes(StandardCharsets.UTF_8);
-        exchange.getResponseHeaders().set("Content-Type", "application/json");
+        byte[] bytes = response.body().getBytes(StandardCharsets.UTF_8);
+        exchange.getResponseHeaders().set("Content-Type", response.contentType());
         exchange.sendResponseHeaders(response.status(), bytes.length);
         exchange.getResponseBody().write(bytes);
         exchange.close();

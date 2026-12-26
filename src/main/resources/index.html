@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CampusDesk</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #f3f5f4; color: #1d2925; font: 16px/1.5 system-ui, "Segoe UI", sans-serif; }
+  header { background: #14463a; color: #fff; }
+  header div, main { max-width: 640px; margin: 0 auto; padding: 16px; }
+  header div { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; }
+  header strong { font-size: 20px; }
+  header label { font-size: 14px; }
+  header select { width: auto; margin: 0 0 0 6px; padding: 6px 8px; color: #1d2925; font-size: 14px; }
+  h1 { margin: 16px 0 4px; font-size: 26px; line-height: 1.2; }
+  h2 { margin: 32px 0 8px; font-size: 20px; }
+  p { margin: 0 0 16px; }
+  form, li { background: #fff; border: 1px solid #d3dbd8; border-radius: 8px; padding: 20px; }
+  form label { display: block; margin-top: 18px; font-weight: 600; }
+  form label:first-child { margin-top: 0; }
+  small { display: block; color: #56645f; font-weight: 400; }
+  input, textarea, select { width: 100%; margin-top: 6px; padding: 10px; border: 1px solid #83928d; border-radius: 6px;
+    background: #fff; color: inherit; font: inherit; font-weight: 400; }
+  textarea { min-height: 110px; resize: vertical; }
+  :focus-visible { outline: 3px solid #e0a100; outline-offset: 1px; }
+  button { margin-top: 22px; padding: 12px 22px; border: 0; border-radius: 6px; background: #14463a; color: #fff;
+    font: inherit; font-weight: 600; cursor: pointer; }
+  button:disabled { opacity: .6; cursor: default; }
+  #message { margin-top: 16px; padding: 12px 14px; border-radius: 6px; }
+  #message:empty { display: none; }
+  #message.error { background: #fdecea; color: #8a1c12; }
+  #message.success { background: #e2f3ea; color: #0f4d33; }
+  ul { list-style: none; margin: 0; padding: 0; }
+  li { margin-bottom: 10px; padding: 14px 16px; overflow-wrap: anywhere; }
+  li b { display: block; }
+  li span { color: #56645f; font-size: 14px; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <strong>CampusDesk</strong>
+    <label>Test user <select id="user"><option value="u-req-1">Ada Student</option><option value="u-req-2">Ben Staff</option></select></label>
+  </div>
+</header>
+<main>
+  <h1>Report an IT problem</h1>
+  <p>Tell us what is wrong. You will see the status of your ticket below.</p>
+  <form id="form" novalidate>
+    <label>Title <small>In a few words, for example: Printer does not work</small>
+      <input name="title" autocomplete="off"></label>
+    <label>Description <small>What happened, and where? Please do not write passwords here.</small>
+      <textarea name="description"></textarea></label>
+    <label>Category
+      <select name="category">
+        <option value="">Please choose</option>
+        <option value="ACCOUNT">Account or password</option>
+        <option value="NETWORK">Network or Wi-Fi</option>
+        <option value="HARDWARE">Device, for example a printer or PC</option>
+        <option value="SOFTWARE">Program or app</option>
+        <option value="OTHER">Something else</option>
+      </select></label>
+    <label>Impact <small>Who has the problem?</small>
+      <select name="impact">
+        <option value="">Please choose</option>
+        <option value="LOW">Only me</option>
+        <option value="MEDIUM">Several people</option>
+        <option value="HIGH">A whole class or building</option>
+      </select></label>
+    <label>Urgency <small>How long can you wait?</small>
+      <select name="urgency">
+        <option value="">Please choose</option>
+        <option value="LOW">A few days</option>
+        <option value="MEDIUM">Until tomorrow</option>
+        <option value="HIGH">I cannot continue without it</option>
+      </select></label>
+    <button>Submit ticket</button>
+    <div id="message" role="status"></div>
+  </form>
+  <h2>My tickets</h2>
+  <p id="empty">You have not submitted a ticket yet.</p>
+  <ul id="tickets"></ul>
+</main>
+<script>
+  const byId = id => document.getElementById(id);
+  const form = byId('form');
+
+  function show(kind, text) {
+    byId('message').className = kind;
+    byId('message').textContent = text;
+  }
+
+  // textContent, never innerHTML: the text of a ticket must not become part of the page.
+  function addToList(ticket) {
+    const item = document.createElement('li');
+    const title = document.createElement('b');
+    title.textContent = ticket.title;
+    const details = document.createElement('span');
+    details.textContent = ticket.id + ' · ' + ticket.status + ' · Priority ' + ticket.priority;
+    item.append(title, details);
+    byId('tickets').prepend(item);
+    byId('empty').hidden = true;
+  }
+
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    const button = form.querySelector('button');
+    button.disabled = true;
+    try {
+      const response = await fetch('/tickets', {
+        method: 'POST',
+        headers: { 'X-User-Id': byId('user').value },
+        body: JSON.stringify(Object.fromEntries(new FormData(form)))
+      });
+      const answer = await response.json();
+      if (response.ok) {
+        show('success', 'Your ticket ' + answer.id + ' was submitted.');
+        addToList(answer);
+        form.reset();
+      } else {
+        show('error', answer.message ? 'Please check: ' + answer.message + '.' : 'This did not work (' + answer.error + ').');
+      }
+    } catch (e) {
+      show('error', 'CampusDesk cannot be reached. Please try again.');
+    } finally {
+      button.disabled = false;
+    }
+  });
+
+  byId('user').addEventListener('change', () => {
+    byId('tickets').replaceChildren();
+    byId('empty').hidden = false;
+    show('', '');
+  });
+</script>
+</body>
+</html>
