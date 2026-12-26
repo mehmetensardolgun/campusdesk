@@ -1,0 +1,4 @@
+aed361aa8c9f7f1ab9a1f0ed01d35b933ccba348
+2026-12-26T07:27:52.511446238Z | Java 21.0.13.1+2-LTS | Linux | 2 processors | heap up to 3072 MB
+NFR-01 dashboard, 5000 tickets | 30 calls | median 0.9 ms | p95 1.2 ms | max 3.0 ms | limit 500 ms | PASSED
+NFR-02 POST /tickets, 1000 stored tickets | 50 calls | median 44.0 ms | p95 44.3 ms | max 48.0 ms | limit 200 ms | PASSED
