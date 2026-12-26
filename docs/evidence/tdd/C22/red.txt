@@ -1,0 +1,107 @@
+9520e90a0d358d97f609587693006535b4a42d9f
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] ---------------------< com.campusdesk:campusdesk >----------------------
+[INFO] Building CampusDesk 1.0.0-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] Loaded 25066 auto-discovered prefixes for remote repository central (prefixes-central.txt)
+[INFO] 
+[INFO] --- jacoco:0.8.12:prepare-agent (prepare-agent) @ campusdesk ---
+[INFO] argLine set to -javaagent:C:\\Users\\Eren\\.m2\\repository\\org\\jacoco\\org.jacoco.agent\\0.8.12\\org.jacoco.agent-0.8.12-runtime.jar=destfile=C:\\Users\\Eren\\projects\\campusdesk\\target\\jacoco.exec
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ campusdesk ---
+[INFO] skip non existing resourceDirectory C:\Users\Eren\projects\campusdesk\src\main\resources
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ campusdesk ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ campusdesk ---
+[INFO] skip non existing resourceDirectory C:\Users\Eren\projects\campusdesk\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ campusdesk ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 20 source files with javac [debug release 21] to target\test-classes
+[INFO] 
+[INFO] --- surefire:3.2.5:test (default-test) @ campusdesk ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.campusdesk.web.WebServerTest
+mvn : Ara 26, 2026 10:07:44 ÍÍ com.campusdesk.web.WebServer handle
+At line:1 char:25
++ & { git rev-parse HEAD; mvn -B test "-Dtest=WebServerTest" } 2>&1 | T ...
++                         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Ara 26, 2026 10...ebServer handle:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+INFO: POST /health 405
+Ara 26, 2026 10:07:45 ÍÍ com.campusdesk.web.WebServer handle
+INFO: GET /health 200
+Ara 26, 2026 10:07:45 ÍÍ com.campusdesk.web.WebServer handle
+INFO: POST / 404
+Ara 26, 2026 10:07:45 ÍÍ com.campusdesk.web.WebServer handle
+INFO: GET /health 200
+Ara 26, 2026 10:07:45 ÍÍ com.campusdesk.web.WebServer handle
+INFO: POST /health 405
+Ara 26, 2026 10:07:45 ÍÍ com.campusdesk.web.WebServer handle
+INFO: GET /index 404
+Ara 26, 2026 10:07:45 ÍÍ com.campusdesk.web.WebServer handle
+INFO: GET /healthy 404
+Ara 26, 2026 10:07:45 ÍÍ com.campusdesk.web.WebServer handle
+INFO: GET / 404
+[ERROR] Tests run: 7, Failures: 2, Errors: 0, Skipped: 0, Time elapsed: 0.785 s <<< FAILURE! -- in com.campusdesk.web.WebServerTest
+[ERROR] com.campusdesk.web.WebServerTest.pageAcceptsOnlyGet -- Time elapsed: 0.021 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: <405> but was: <404>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:150)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:145)
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:531)
+	at com.campusdesk.web.WebServerTest.pageAcceptsOnlyGet(WebServerTest.java:101)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+
+[ERROR] com.campusdesk.web.WebServerTest.pageWithTheTicketFormIsServedWithoutCredentials -- Time elapsed: 0.014 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: <200> but was: <404>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:150)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:145)
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:531)
+	at com.campusdesk.web.WebServerTest.pageWithTheTicketFormIsServedWithoutCredentials(WebServerTest.java:92)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+
+[INFO] 
+[INFO] Results:
+[INFO] 
+[ERROR] Failures: 
+[ERROR]   WebServerTest.pageAcceptsOnlyGet:101 expected: <405> but was: <404>
+[ERROR]   WebServerTest.pageWithTheTicketFormIsServedWithoutCredentials:92 expected: <200> but was: <404>
+[INFO] 
+[ERROR] Tests run: 7, Failures: 2, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[ERROR] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  4.885 s
+[INFO] Finished at: 2026-12-26T10:07:45+03:00
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.2.5:test (default-test) on project campusdesk: There are test failures.
+[ERROR] 
+[ERROR] Please refer to C:\Users\Eren\projects\campusdesk\target\surefire-reports for the individual test results.
+[ERROR] Please refer to dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException

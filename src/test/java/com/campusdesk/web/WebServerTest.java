@@ -2,6 +2,7 @@ package com.campusdesk.web;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.campusdesk.persistence.InMemoryTicketRepository;
 import com.campusdesk.service.TicketService;
@@ -81,8 +82,23 @@ class WebServerTest {
 
     @Test
     void otherPathsAreNotFound() throws Exception {
-        assertEquals(404, send("GET", "/", "").statusCode());
+        assertEquals(404, send("GET", "/index", "").statusCode());
         assertEquals(404, send("GET", "/healthy", "").statusCode());
+    }
+
+    @Test
+    void pageWithTheTicketFormIsServedWithoutCredentials() throws Exception {
+        HttpResponse<String> response = send("GET", "/", "");
+        assertEquals(200, response.statusCode());
+        assertEquals("text/html; charset=utf-8", response.headers().firstValue("Content-Type").orElse("missing"));
+        for (String field : List.of("title", "description", "category", "impact", "urgency")) {
+            assertTrue(response.body().contains("name=\"" + field + "\""), field);
+        }
+    }
+
+    @Test
+    void pageAcceptsOnlyGet() throws Exception {
+        assertEquals(405, send("POST", "/", "").statusCode());
     }
 
     @Test
