@@ -15,6 +15,7 @@ import java.util.Set;
 import com.campusdesk.core.Priority;
 import com.campusdesk.core.PriorityPolicy;
 import com.campusdesk.core.SlaPolicy;
+import java.util.List;
 /** Application service. C05 (SR-05) and C06 (SR-06). */
 public class TicketService {
 
@@ -136,5 +137,30 @@ public class TicketService {
         ticket.setStatus(to);
         ticket.setVersion(ticket.getVersion() + 1);
         ticket.addEvent(new TicketEvent("STATUS_CHANGE", at, actorId, from, to, note));
+    }
+    /**
+     * Visibility (C20): a requester sees only their own tickets, an agent or a supervisor sees all.
+     * Check order (PR-1): known user, then existence, then permission.
+     */
+    public Ticket get(String callerId, String ticketId) {
+        User caller = requireKnownUser(callerId);
+        Ticket ticket = load(ticketId);
+        if (!canView(caller, ticket)) {
+            throw new DeskException(ErrorCode.FORBIDDEN, "a requester can only see their own tickets");
+        }
+        return ticket;
+    }
+
+    public List<Ticket> list(String callerId) {
+        User caller = requireKnownUser(callerId);
+        return repo.findAll().stream().filter(t -> canView(caller, t)).toList();
+    }
+
+    private User requireKnownUser(String callerId) {
+        return users.find(callerId).orElseThrow(() -> new DeskException(ErrorCode.FORBIDDEN, "unknown user"));
+    }
+
+    private static boolean canView(User caller, Ticket ticket) {
+        return caller.role() != Role.REQUESTER || ticket.getRequesterId().equals(caller.id());
     }
 }
