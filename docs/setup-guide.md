@@ -39,7 +39,7 @@ Open http://localhost:8080/health in a browser. You should see:
 {"status":"UP","version":"1.0.0-SNAPSHOT"}
 ```
 
-The version can differ. **CampusDesk is running.**
+The version can differ. **CampusDesk is running.** The page for new tickets is at http://localhost:8080.
 
 ### 5. Stop it
 
@@ -53,6 +53,7 @@ The version can differ. **CampusDesk is running.**
 
 | What you see | What to do |
 |---|---|
+| The installation of Docker stops with `Virtual Machine Platform` ... `is not enabled` | Open the start menu, type `PowerShell`, right-click it and choose **Run as administrator**. Run `wsl --install --no-distribution`, restart the computer and start the installation of Docker again. |
 | `docker is not recognized` | Close the window and open a new one. If it stays, restart the computer. |
 | `failed to connect to the docker API` | Open Docker Desktop and wait for **Engine running**. |
 | Docker Desktop asks for a WSL update | Run `wsl --update` in PowerShell, then restart the computer. |
