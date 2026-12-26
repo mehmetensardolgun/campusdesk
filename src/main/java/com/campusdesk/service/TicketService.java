@@ -122,10 +122,24 @@ public class TicketService {
         ticket.addEvent(new TicketEvent("STATUS_CHANGE", at, actorId, from, to, note));
     }
     public Ticket get(String callerId, String ticketId) {
-        return load(ticketId);
+        User caller = requireKnownUser(callerId);
+        Ticket ticket = load(ticketId);
+        if (!canView(caller, ticket)) {
+            throw new DeskException(ErrorCode.FORBIDDEN, "a requester can only see their own tickets");
+        }
+        return ticket;
     }
 
     public List<Ticket> list(String callerId) {
-        return List.of();
+        User caller = requireKnownUser(callerId);
+        return repo.findAll().stream().filter(t -> canView(caller, t)).toList();
+    }
+
+    private User requireKnownUser(String callerId) {
+        return users.find(callerId).orElseThrow(() -> new DeskException(ErrorCode.FORBIDDEN, "unknown user"));
+    }
+
+    private static boolean canView(User caller, Ticket ticket) {
+        return caller.role() != Role.REQUESTER || ticket.getRequesterId().equals(caller.id());
     }
 }
