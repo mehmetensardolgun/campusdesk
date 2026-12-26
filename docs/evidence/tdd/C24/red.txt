@@ -1,28 +1,25 @@
-7a623d674a68525bba9eba440e5281d6bbc6ba40
+﻿f63f87bc7141f540a77b06c4a6aea62042bf923c
 [INFO] Scanning for projects...
 [INFO] 
 [INFO] ---------------------< com.campusdesk:campusdesk >----------------------
 [INFO] Building CampusDesk 1.0.0-SNAPSHOT
 [INFO]   from pom.xml
 [INFO] --------------------------------[ jar ]---------------------------------
-[INFO] Loaded 25066 auto-discovered prefixes for remote repository central (prefixes-central.txt)
 [INFO] 
 [INFO] --- jacoco:0.8.12:prepare-agent (prepare-agent) @ campusdesk ---
-[INFO] argLine set to -javaagent:C:\\Users\\Eren\\.m2\\repository\\org\\jacoco\\org.jacoco.agent\\0.8.12\\org.jacoco.agent-0.8.12-runtime.jar=destfile=C:\\Users\\Eren\\projects\\campusdesk\\target\\jacoco.exec
+[INFO] argLine set to -javaagent:C:\\Users\\Murat-DOLGUN\\.m2\\repository\\org\\jacoco\\org.jacoco.agent\\0.8.12\\org.jacoco.agent-0.8.12-runtime.jar=destfile=C:\\Users\\Murat-DOLGUN\\Documents\\GitHub\\campusdesk\\target\\jacoco.exec
 [INFO] 
-[INFO] --- resources:3.5.0:resources (default-resources) @ campusdesk ---
+[INFO] --- resources:3.4.0:resources (default-resources) @ campusdesk ---
 [INFO] Copying 1 resource from src\main\resources to target\classes
 [INFO] 
 [INFO] --- compiler:3.13.0:compile (default-compile) @ campusdesk ---
-[INFO] Recompiling the module because of changed source code.
-[INFO] Compiling 31 source files with javac [debug release 21] to target\classes
+[INFO] Nothing to compile - all classes are up to date.
 [INFO] 
-[INFO] --- resources:3.5.0:testResources (default-testResources) @ campusdesk ---
-[INFO] skip non existing resourceDirectory C:\Users\Eren\projects\campusdesk\src\test\resources
+[INFO] --- resources:3.4.0:testResources (default-testResources) @ campusdesk ---
+[INFO] skip non existing resourceDirectory C:\Users\Murat-DOLGUN\Documents\GitHub\campusdesk\src\test\resources
 [INFO] 
 [INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ campusdesk ---
-[INFO] Recompiling the module because of changed dependency.
-[INFO] Compiling 21 source files with javac [debug release 21] to target\test-classes
+[INFO] Nothing to compile - all classes are up to date.
 [INFO] 
 [INFO] --- surefire:3.2.5:test (default-test) @ campusdesk ---
 [INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
@@ -30,83 +27,82 @@
 [INFO] -------------------------------------------------------
 [INFO]  T E S T S
 [INFO] -------------------------------------------------------
-[INFO] Running com.campusdesk.web.TicketApiTest
-mvn : Ara 26, 2026 5:52:05 ÍS com.campusdesk.web.WebServer handle
-At line:1 char:25
-+ & { git rev-parse HEAD; mvn -B test "-Dtest=TicketApiTest" } 2>&1 | T ...
-+                         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    + CategoryInfo          : NotSpecified: (Ara 26, 2026 5:...ebServer handle:String) [], RemoteException
-    + FullyQualifiedErrorId : NativeCommandError
- 
-INFO: POST /tickets/T-0001/assign 401
-Ara 26, 2026 5:52:05 ÍS com.campusdesk.web.WebServer handle
-INFO: POST /tickets/T-0001/assign 200
-Ara 26, 2026 5:52:05 ÍS com.campusdesk.web.WebServer handle
-INFO: POST /tickets/T-0001/assign 200
-Ara 26, 2026 5:52:05 ÍS com.campusdesk.web.WebServer handle
-INFO: POST /tickets/T-0001/resolve 404
-Ara 26, 2026 5:52:05 ÍS com.campusdesk.web.WebServer handle
-INFO: POST /tickets 400
-Ara 26, 2026 5:52:05 ÍS com.campusdesk.web.WebServer handle
-INFO: POST /tickets 201
-Ara 26, 2026 5:52:05 ÍS com.campusdesk.web.WebServer handle
-INFO: POST /tickets/T-0001/start 403
-Ara 26, 2026 5:52:05 ÍS com.campusdesk.web.WebServer handle
-INFO: POST /tickets/T-9999/start 404
-Ara 26, 2026 5:52:05 ÍS com.campusdesk.web.WebServer handle
-INFO: POST /tickets/T-0001/start 200
-Ara 26, 2026 5:52:05 ÍS com.campusdesk.web.WebServer handle
-INFO: POST /tickets/T-0001/explode 404
-Ara 26, 2026 5:52:05 ÍS com.campusdesk.web.WebServer handle
-INFO: POST /tickets/T-0001/start 400
-Ara 26, 2026 5:52:05 ÍS com.campusdesk.web.WebServer handle
-INFO: POST /tickets/T-0001/start 400
-Ara 26, 2026 5:52:05 ÍS com.campusdesk.web.WebServer handle
-INFO: POST /tickets 400
-Ara 26, 2026 5:52:05 ÍS com.campusdesk.web.WebServer handle
-INFO: POST /tickets 400
-Ara 26, 2026 5:52:05 ÍS com.campusdesk.web.WebServer handle
-INFO: POST /tickets/T-0001/assign 401
-Ara 26, 2026 5:52:05 ÍS com.campusdesk.web.WebServer handle
-INFO: POST /tickets/T-0001/start 200
-Ara 26, 2026 5:52:05 ÍS com.campusdesk.web.WebServer handle
-INFO: POST /tickets 201
-Ara 26, 2026 5:52:05 ÍS com.campusdesk.web.WebServer handle
-INFO: POST /tickets 400
-Ara 26, 2026 5:52:05 ÍS com.campusdesk.web.WebServer handle
-SEVERE: unexpected java.lang.IllegalStateException
-Ara 26, 2026 5:52:05 ÍS com.campusdesk.web.WebServer handle
-INFO: POST /tickets/T-0001/start 500
-Ara 26, 2026 5:52:05 ÍS com.campusdesk.web.WebServer handle
-INFO: GET /tickets/T-0001/start 405
-Ara 26, 2026 5:52:05 ÍS com.campusdesk.web.WebServer handle
-INFO: POST /tickets/T-0001/resolve 404
-Ara 26, 2026 5:52:05 ÍS com.campusdesk.web.WebServer handle
-INFO: POST /tickets/T-0001/start 400
-[ERROR] Tests run: 18, Failures: 2, Errors: 0, Skipped: 0, Time elapsed: 0.787 s <<< FAILURE! -- in com.campusdesk.web.TicketApiTest
-[ERROR] com.campusdesk.web.TicketApiTest.resolvingWithTooShortNoteIsRejected -- Time elapsed: 0.016 s <<< FAILURE!
-org.opentest4j.AssertionFailedError: expected: <400> but was: <404>
+[INFO] Running com.campusdesk.core.EscalationPolicyTest
+[ERROR] Tests run: 10, Failures: 6, Errors: 0, Skipped: 0, Time elapsed: 0.437 s <<< FAILURE! -- in com.campusdesk.core.EscalationPolicyTest
+[ERROR] com.campusdesk.core.EscalationPolicyTest.raisingP4GivesP3 -- Time elapsed: 0.139 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: <P3> but was: <P4>
 	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
 	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
 	at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
-	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:150)
-	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:145)
-	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:531)
-	at com.campusdesk.web.TicketApiTest.assertError(TicketApiTest.java:89)
-	at com.campusdesk.web.TicketApiTest.resolvingWithTooShortNoteIsRejected(TicketApiTest.java:253)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:182)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:177)
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1145)
+	at com.campusdesk.core.EscalationPolicyTest.raisingP4GivesP3(EscalationPolicyTest.java:60)
 	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
 	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
 	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
 
-[ERROR] com.campusdesk.web.TicketApiTest.assigneeResolvesTicket -- Time elapsed: 0.009 s <<< FAILURE!
-org.opentest4j.AssertionFailedError: expected: <200> but was: <404>
+[ERROR] com.campusdesk.core.EscalationPolicyTest.firstStepComesOneSecondAfterTheThreshold -- Time elapsed: 0.001 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: <1> but was: <0>
 	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
 	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
 	at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
 	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:150)
 	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:145)
 	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:531)
-	at com.campusdesk.web.TicketApiTest.assigneeResolvesTicket(TicketApiTest.java:245)
+	at com.campusdesk.core.EscalationPolicyTest.firstStepComesOneSecondAfterTheThreshold(EscalationPolicyTest.java:35)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+
+[ERROR] com.campusdesk.core.EscalationPolicyTest.stillOneStepExactlyTwoHoursLater -- Time elapsed: 0.016 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: <1> but was: <0>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:150)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:145)
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:531)
+	at com.campusdesk.core.EscalationPolicyTest.stillOneStepExactlyTwoHoursLater(EscalationPolicyTest.java:40)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+
+[ERROR] com.campusdesk.core.EscalationPolicyTest.raisingP3GivesP2 -- Time elapsed: 0.005 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: <P2> but was: <P3>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:182)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:177)
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1145)
+	at com.campusdesk.core.EscalationPolicyTest.raisingP3GivesP2(EscalationPolicyTest.java:55)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+
+[ERROR] com.campusdesk.core.EscalationPolicyTest.secondStepComesOneSecondAfterTwoHours -- Time elapsed: 0.017 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: <2> but was: <0>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:150)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:145)
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:531)
+	at com.campusdesk.core.EscalationPolicyTest.secondStepComesOneSecondAfterTwoHours(EscalationPolicyTest.java:45)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+
+[ERROR] com.campusdesk.core.EscalationPolicyTest.thirdStepComesAfterFourHours -- Time elapsed: 0.004 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: <3> but was: <0>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:150)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:145)
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:531)
+	at com.campusdesk.core.EscalationPolicyTest.thirdStepComesAfterFourHours(EscalationPolicyTest.java:50)
 	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
 	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
 	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
@@ -115,20 +111,24 @@ org.opentest4j.AssertionFailedError: expected: <200> but was: <404>
 [INFO] Results:
 [INFO] 
 [ERROR] Failures: 
-[ERROR]   TicketApiTest.assigneeResolvesTicket:245 expected: <200> but was: <404>
-[ERROR]   TicketApiTest.resolvingWithTooShortNoteIsRejected:253->assertError:89 expected: <400> but was: <404>
+[ERROR]   EscalationPolicyTest.firstStepComesOneSecondAfterTheThreshold:35 expected: <1> but was: <0>
+[ERROR]   EscalationPolicyTest.raisingP3GivesP2:55 expected: <P2> but was: <P3>
+[ERROR]   EscalationPolicyTest.raisingP4GivesP3:60 expected: <P3> but was: <P4>
+[ERROR]   EscalationPolicyTest.secondStepComesOneSecondAfterTwoHours:45 expected: <2> but was: <0>
+[ERROR]   EscalationPolicyTest.stillOneStepExactlyTwoHoursLater:40 expected: <1> but was: <0>
+[ERROR]   EscalationPolicyTest.thirdStepComesAfterFourHours:50 expected: <3> but was: <0>
 [INFO] 
-[ERROR] Tests run: 18, Failures: 2, Errors: 0, Skipped: 0
+[ERROR] Tests run: 10, Failures: 6, Errors: 0, Skipped: 0
 [INFO] 
 [INFO] ------------------------------------------------------------------------
-[ERROR] BUILD FAILURE
+[INFO] BUILD FAILURE
 [INFO] ------------------------------------------------------------------------
-[INFO] Total time:  5.186 s
-[INFO] Finished at: 2026-12-26T17:52:05+03:00
+[INFO] Total time:  8.407 s
+[INFO] Finished at: 2026-12-27T01:50:54+03:00
 [INFO] ------------------------------------------------------------------------
 [ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.2.5:test (default-test) on project campusdesk: There are test failures.
 [ERROR] 
-[ERROR] Please refer to C:\Users\Eren\projects\campusdesk\target\surefire-reports for the individual test results.
+[ERROR] Please refer to C:\Users\Murat-DOLGUN\Documents\GitHub\campusdesk\target\surefire-reports for the individual test results.
 [ERROR] Please refer to dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
 [ERROR] -> [Help 1]
 [ERROR] 
