@@ -1,8 +1,11 @@
 package com.campusdesk.web;
 
+import com.campusdesk.core.Category;
 import com.campusdesk.core.DeskException;
 import com.campusdesk.core.ErrorCode;
+import com.campusdesk.core.Level;
 import com.campusdesk.core.Ticket;
+import com.campusdesk.service.NewTicket;
 import com.campusdesk.service.TicketService;
 import com.campusdesk.service.UserDirectory;
 import java.util.LinkedHashMap;
@@ -27,8 +30,9 @@ public final class TicketApi {
         if (userId == null || users.find(userId).isEmpty()) {
             return Response.error(401, "UNAUTHENTICATED");
         }
+        boolean create = path.equals("/tickets");
         Matcher action = ACTION.matcher(path);
-        if (!action.matches()) {
+        if (!create && !action.matches()) {
             return Response.error(404, "NOT_FOUND");
         }
         if (!method.equals("POST")) {
@@ -36,6 +40,9 @@ public final class TicketApi {
         }
         try {
             Map<String, String> input = read(body);
+            if (create) {
+                return new Response(201, TicketJson.write(service.create(userId, newTicket(input))));
+            }
             String ticketId = action.group(1);
             Ticket ticket = switch (action.group(2)) {
                 case "assign" -> service.assign(userId, ticketId, input.get("assigneeId"), version(input));
@@ -56,6 +63,22 @@ public final class TicketApi {
         } catch (IllegalArgumentException e) {
             throw new DeskException(ErrorCode.VALIDATION_ERROR, "the request body must be a flat JSON object");
         }
+    }
+
+    private static NewTicket newTicket(Map<String, String> input) {
+        return new NewTicket(input.get("title"), input.get("description"),
+                choice(Category.class, input.get("category")), choice(Level.class, input.get("impact")),
+                choice(Level.class, input.get("urgency")));
+    }
+
+    /** Returns null for a missing or unknown name, the service rejects this as a missing field. */
+    private static <E extends Enum<E>> E choice(Class<E> type, String name) {
+        for (E value : type.getEnumConstants()) {
+            if (value.name().equals(name)) {
+                return value;
+            }
+        }
+        return null;
     }
 
     private static long version(Map<String, String> input) {
