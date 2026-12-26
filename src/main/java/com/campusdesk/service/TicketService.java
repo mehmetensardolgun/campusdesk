@@ -88,7 +88,9 @@ public class TicketService {
         ticket.addEvent(new TicketEvent("CREATED", now, callerId, null, TicketStatus.NEW, null));
         return repo.save(ticket);
     }
-
+    public Ticket resolve(String callerId, String ticketId, String note, long expectedVersion) {
+        return load(ticketId);
+    }
     private void requireRequester(String callerId) {
         boolean isRequester = users.find(callerId).map(u -> u.role() == Role.REQUESTER).orElse(false);
         if (!isRequester) {
