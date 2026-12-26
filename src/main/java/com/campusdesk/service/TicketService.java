@@ -89,7 +89,21 @@ public class TicketService {
         return repo.save(ticket);
     }
     public Ticket resolve(String callerId, String ticketId, String note, long expectedVersion) {
-        return load(ticketId);
+        Ticket ticket = load(ticketId);
+        requireAssignee(ticket, callerId);
+        if (ticket.getStatus() != TicketStatus.IN_PROGRESS) {
+            throw new DeskException(ErrorCode.INVALID_TRANSITION, "only an in-progress ticket can be resolved");
+        }
+        TransitionPolicy.require(ticket.getStatus(), TicketStatus.RESOLVED);
+        String trimmedNote = note == null ? "" : note.trim();
+        if (trimmedNote.length() < 10) {
+            throw new DeskException(ErrorCode.VALIDATION_ERROR, "the resolution note needs at least 10 characters");
+        }
+        Instant now = clock.instant();
+        ticket.setResolvedAt(now);
+        ticket.setResolutionNote(trimmedNote);
+        recordChange(ticket, now, callerId, TicketStatus.RESOLVED, trimmedNote);
+        return repo.save(ticket);
     }
     private void requireRequester(String callerId) {
         boolean isRequester = users.find(callerId).map(u -> u.role() == Role.REQUESTER).orElse(false);
