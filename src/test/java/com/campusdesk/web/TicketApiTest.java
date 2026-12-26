@@ -98,6 +98,10 @@ class TicketApiTest {
         repo.save(Fixtures.ticketIn("T-0001", TicketStatus.ASSIGNED, Fixtures.REQ1, Fixtures.AGT1, Fixtures.T0));
     }
 
+    private void ticketInProgress() {
+        repo.save(Fixtures.ticketIn("T-0001", TicketStatus.IN_PROGRESS, Fixtures.REQ1, Fixtures.AGT1, Fixtures.T0));
+    }
+
     @Test
     void requestWithoutUserIsRejected() throws Exception {
         newTicket();
@@ -231,5 +235,23 @@ class TicketApiTest {
         assertEquals("Locked " + MARKER, Json.read(accepted.body()).get("title"));
         send("POST", "/tickets", Fixtures.REQ1, "{\"title\":\"PC\"," + end);
         assertEquals(List.of("POST /tickets 201 null", "POST /tickets 400 null"), log);
+    }
+
+    @Test
+    void assigneeResolvesTicket() throws Exception {
+        ticketInProgress();
+        HttpResponse<String> response = send("POST", "/tickets/T-0001/resolve", Fixtures.AGT1,
+                "{\"note\":\"Replaced the broken switch\",\"version\":0}");
+        assertEquals(200, response.statusCode());
+        assertEquals("RESOLVED", Json.read(response.body()).get("status"));
+        assertEquals("Replaced the broken switch", Json.read(response.body()).get("resolutionNote"));
+    }
+
+    @Test
+    void resolvingWithTooShortNoteIsRejected() throws Exception {
+        ticketInProgress();
+        assertError(400, "VALIDATION_ERROR",
+                send("POST", "/tickets/T-0001/resolve", Fixtures.AGT1, "{\"note\":\"Done\",\"version\":0}"));
+        assertEquals(TicketStatus.IN_PROGRESS, repo.findById("T-0001").orElseThrow().getStatus());
     }
 }
