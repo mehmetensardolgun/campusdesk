@@ -43,9 +43,36 @@ We left out a real login, e-mails, attachments and office hours. The reasons are
 
 More decisions and their price are in section 5.2 of the SRS.
 
+**Was the project feasible?**
+
+| Point | Our situation | What followed from it |
+|---|---|---|
+| Team and time | Two people, most of the work in nine days | Small scope, four planned cards were left out |
+| Access | No access to the user accounts or the e-mail of a university | Simulated users, no e-mail |
+| Data | No real tickets | Invented users and tickets |
+| Technology | Java, Maven and Docker cost nothing and run on our computers. Docker did not run on the computer of Mehmet | Docker was tested by Yunus and by GitHub Actions |
+
 ## 3. How we worked
 
+**Why Kanban.** There were two of us, and both were busy with university and work. We could not plan regular Sprints of two weeks, so we chose
+Kanban, where we could take the next card whenever we had time. Kanban was also the method closest to the size of our team.
+
+**Two members instead of three to five.** We did not find a third member and asked the instructor only in the week before the delivery. We
+were allowed to continue as two people and were told that a small deduction is possible (CD-26). Next time we would check the rules for the
+team at the start.
+
 We used a board with the columns Backlog, Ready, In Progress (at most 3 cards), Review (at most 2) and Done.
+
+**Flow measures** (definitions, limits and the export of all cards in `docs/evidence/board`):
+
+| Measure | Result |
+|---|---|
+| Throughput | 33 of 37 cards done, 13 of them on the last day |
+| Work in progress | At most 3 cards in In Progress (limit 3), at most 4 in Review (limit 2) |
+| Cycle time, first move into In Progress to Done | Median 24.3 h before 25 December (7 cards), 7.8 h after it (12 cards) |
+| Item age | The 4 open cards are 7 days old and still in the Backlog |
+
+14 cards were moved only after the work was done, so they have no cycle time.
 
 **Bottleneck (written by Yunus, translated).** Most of the work waited in the column Review. From 22 to 24 December there were up to
 4 cards in it, the limit is 2, and this lasted about 39 hours. The reason was that both of us were busy with university and work.
@@ -85,8 +112,10 @@ The student made five more remarks. We did not follow them and wrote down why
 
 ## 5. Tests and quality
 
-- **Tests:** 290 automatic tests. The build stops if less than 80% of the lines in `core` and `service` are covered.
-- **Test-driven development:** 32 cycles have a recorded failing and passing run in `docs/evidence/tdd`.
+- **Tests:** 290 automatic tests. The build stops if less than 80% of the lines in `core` and `service` are
+  covered. At the release all 303 lines of these two packages are covered, and 138 of 144 branches. The web and storage packages are not
+  part of this limit (96% of the lines each). 100% does not prove that the program is correct.
+- **Test-driven development:** 32 cycles have a recorded failing and passing run. Six are explained in `docs/evidence/tdd/README.md`.
 - **Fault injection:** we changed "after the deadline" to "at the deadline" in a separate copy. Two tests found the fault.
 - **Acceptance scenarios:** three scenarios of the SRS run as tests from the HTTP request to the file (S-1, S-2, S-3).
 - **Client acceptance:** the simulated client accepted the program with remarks. One of them, showing the solution on the page, was
@@ -106,6 +135,8 @@ The student made five more remarks. We did not follow them and wrote down why
 - The plan was made at the end of October, but the repository and nearly all of the work date from 19 to 27 December. The work was not
   spread evenly over the project.
 - The SRS was written on 24 and 25 December. Until then the Jira cards were our requirements.
+- We did not hand in a written proposal or a progress report at the end of week 3.
+- The client gave feedback twice, in the interview on 25 December and in the acceptance on 27 December, and not every week.
 - Creating a ticket had no card in the first plan. We noticed it late and added CD-34.
 - Two rules were moved from Mehmet to Yunus on 27 December, so that the escalation and the reopening could be finished.
 - Four cards are not part of the release: CD-10, CD-13, CD-14 and CD-22.
