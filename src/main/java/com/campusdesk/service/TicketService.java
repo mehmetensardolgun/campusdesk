@@ -163,4 +163,7 @@ public class TicketService {
     private static boolean canView(User caller, Ticket ticket) {
         return caller.role() != Role.REQUESTER || ticket.getRequesterId().equals(caller.id());
     }
+    public int runTimedRules() {
+        return 0;
+    }
 }
