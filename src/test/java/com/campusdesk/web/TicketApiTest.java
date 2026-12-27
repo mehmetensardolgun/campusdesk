@@ -302,4 +302,27 @@ class TicketApiTest {
     void dashboardWithoutUserIsRejected() throws Exception {
         assertError(401, "UNAUTHENTICATED", send("GET", "/dashboard", null, ""));
     }
+
+    @Test
+    void requesterReopensTheirTicket() throws Exception {
+        resolvedTicket(0);
+        HttpResponse<String> response = send("POST", "/tickets/T-0001/reopen", Fixtures.REQ1, "{\"version\":0}");
+        assertEquals(200, response.statusCode());
+        assertEquals("IN_PROGRESS", Json.read(response.body()).get("status"));
+        assertEquals("1", Json.read(response.body()).get("reopenCount"));
+    }
+
+    @Test
+    void thirdReopeningIsRejected() throws Exception {
+        resolvedTicket(2);
+        assertError(409, "REOPEN_NOT_ALLOWED",
+                send("POST", "/tickets/T-0001/reopen", Fixtures.REQ1, "{\"version\":0}"));
+    }
+
+    private void resolvedTicket(int reopenCount) {
+        Ticket ticket = Fixtures.ticketIn("T-0001", TicketStatus.RESOLVED, Fixtures.REQ1, Fixtures.AGT1, Fixtures.T0);
+        ticket.setResolvedAt(Fixtures.T0);
+        ticket.setReopenCount(reopenCount);
+        repo.save(ticket);
+    }
 }
