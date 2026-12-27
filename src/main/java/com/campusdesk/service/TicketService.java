@@ -20,6 +20,7 @@ import com.campusdesk.core.AutoClosePolicy;
 import com.campusdesk.core.EscalationPolicy;
 import com.campusdesk.core.DashboardStats;
 import com.campusdesk.core.OverduePolicy;
+import com.campusdesk.core.ReopenPolicy;
 /** Application service. C05 (SR-05) and C06 (SR-06). */
 public class TicketService {
 
@@ -206,8 +207,23 @@ public class TicketService {
         return DashboardStats.of(repo.findAll(), clock.instant());
     }
 
-    /** SR-09: the requester reopens a resolved ticket. */
+    /**
+     * SR-09 and FS-2: the requester reopens a resolved ticket within 72 h and at most twice (ReopenPolicy).
+     * The ticket loses its resolution time, the old one stays in the history. The deadlines do not change.
+     */
     public Ticket reopen(String callerId, String ticketId, long expectedVersion) {
-        return load(ticketId);
+        Ticket ticket = load(ticketId);
+        if (!ticket.getRequesterId().equals(callerId)) {
+            throw new DeskException(ErrorCode.FORBIDDEN, "only the requester can reopen this ticket");
+        }
+        if (ticket.getStatus() != TicketStatus.RESOLVED) {
+            throw new DeskException(ErrorCode.INVALID_TRANSITION, "only a resolved ticket can be reopened");
+        }
+        Instant now = clock.instant();
+        ReopenPolicy.require(ticket, now);
+        ticket.setReopenCount(ticket.getReopenCount() + 1);
+        ticket.setResolvedAt(null);
+        recordChange(ticket, now, callerId, TicketStatus.IN_PROGRESS, "reopened");
+        return repo.save(ticket);
     }
 }
