@@ -23,4 +23,12 @@ public final class EscalationPolicy {
     public static Priority raise(Priority priority) {
         return priority == Priority.P1 ? priority : Priority.values()[priority.ordinal() - 1];
     }
+
+    /**
+     * Raises the priority by the steps that are due and not done yet. The steps already done are counted in the history,
+     * so a second run changes nothing and missed runs are made up for. Returns whether the ticket was changed.
+     */
+    public static boolean escalateIfDue(Ticket ticket, Instant now) {
+        return false; // Stub for the RED step.
+    }
 }
