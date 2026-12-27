@@ -6,9 +6,9 @@ Single entry point for the instructor.
 |---|---|
 | Release tag | v1.0.0 |
 | Source revision | The commit of the tag, `git rev-list -n 1 v1.0.0` |
-| Repository | https://github.com/mehmetensardolgun/campusdesk (private) |
+| Repository | https://github.com/mehmetensardolgun/campusdesk |
 | Board | Jira project CD, https://cmpsdsktpmcbu.atlassian.net |
-| Access of the instructor | GitHub name and e-mail address requested on 2026-12-27, access is given as soon as we have them |
+| Access | The repository is public for the delivery. The board needs a login, we show it in the presentation |
 
 | Topic | Where |
 |---|---|

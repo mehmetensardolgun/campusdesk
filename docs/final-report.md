@@ -2,11 +2,13 @@
 
 | | |
 |---|---|
-| Team | Yunus Eren Kasikci, Mehmet Ensar Dolgun |
-| Course | Software Engineering, instructor Umut Dokmen |
+| Team | Yunus Eren Kaşıkçı, Mehmet Ensar Dolgun |
+| Course | CSE4123 Software Engineering, instructor Asst. Prof. Didem Abidin |
 | Method | Kanban with practices from XP (test-driven development, refactoring, continuous integration) |
 | Release | 1.0.0, tag `v1.0.0` |
-| Evidence | `docs/evidence/index.md` |
+| Repository | [github.com/mehmetensardolgun/campusdesk](https://github.com/mehmetensardolgun/campusdesk) |
+| Evidence | `docs/evidence/index.md` in the repository |
+| Board | Jira project CD. It needs a login, so we show it in the presentation |
 
 This report was drafted with an AI tool from our records. We checked it and take responsibility for it, see section 9.
 
