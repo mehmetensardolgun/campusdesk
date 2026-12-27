@@ -19,8 +19,7 @@ import java.util.List;
 import com.campusdesk.core.AutoClosePolicy;
 import com.campusdesk.core.EscalationPolicy;
 import com.campusdesk.core.DashboardStats;
-import java.util.EnumMap;
-import java.util.OptionalDouble;
+import com.campusdesk.core.OverduePolicy;
 /** Application service. C05 (SR-05) and C06 (SR-06). */
 public class TicketService {
 
@@ -168,22 +167,42 @@ public class TicketService {
     private static boolean canView(User caller, Ticket ticket) {
         return caller.role() != Role.REQUESTER || ticket.getRequesterId().equals(caller.id());
     }
-        /** Applies the time-based rules (SR-10 auto-close, SR-16 escalation); returns how many tickets changed. */
+        /**
+     * Applies the time-based rules to every ticket, in this order: overdue flag (SR-11),
+     * escalation (SR-16), automatic closing (SR-10). Returns how many tickets changed.
+     */
     public int runTimedRules() {
         Instant now = clock.instant();
         int changed = 0;
         for (Ticket ticket : repo.findAll()) {
+            boolean flagged = flagIfOverdue(ticket, now);
             boolean escalated = EscalationPolicy.escalateIfDue(ticket, now);
             boolean closed = AutoClosePolicy.closeIfDue(ticket, now);
-            if (escalated || closed) {
+            if (flagged || escalated || closed) {
                 repo.save(ticket);
                 changed++;
             }
         }
         return changed;
     }
+
+    private static boolean flagIfOverdue(Ticket ticket, Instant now) {
+        if (ticket.isOverdueFlagged() || !OverduePolicy.isOverdue(ticket, now)) {
+            return false;
+        }
+        ticket.setOverdueFlagged(true);
+        ticket.setVersion(ticket.getVersion() + 1);
+        ticket.addEvent(new TicketEvent("OVERDUE_FLAGGED", now, "SYSTEM",
+                ticket.getStatus(), ticket.getStatus(), null));
+        return true;
+    }
+
+    /** SR-14: only agents and supervisors see the dashboard. */
     public DashboardStats dashboard(String callerId) {
-        return new DashboardStats(new EnumMap<>(TicketStatus.class), new EnumMap<>(Priority.class),
-                0L, OptionalDouble.empty());
+        User caller = requireKnownUser(callerId);
+        if (caller.role() == Role.REQUESTER) {
+            throw new DeskException(ErrorCode.FORBIDDEN, "only agents and supervisors can see the dashboard");
+        }
+        return DashboardStats.of(repo.findAll(), clock.instant());
     }
 }
