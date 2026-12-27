@@ -40,7 +40,7 @@ Right-click the ZIP file and choose **Extract All**.
 Open http://localhost:8080/health in a browser. You should see:
 
 ```
-{"status":"UP","version":"1.0.0-SNAPSHOT"}
+{"status":"UP","version":"1.0.0"}
 ```
 
 The version can differ. **CampusDesk is running.** The page for new tickets is at http://localhost:8080.
