@@ -1,0 +1,82 @@
+Requests of the trial on 2026-12-27, from docker compose logs -t. Times are UTC, local time is UTC+3.
+The health checks of Docker were removed. The log holds only method, path and status (SR-18).
+
+--- pilot (not in this log), P4, P1, P2
+09:03:36  GET / 200
+09:03:36  GET /tickets 200
+09:47:14  GET / 200
+09:47:14  GET /tickets 200
+09:47:14  GET /favicon.ico 404
+09:51:11  GET / 200
+09:51:12  GET /tickets 200
+09:51:57  POST /tickets 201
+10:59:18  GET / 200
+10:59:18  GET /tickets 200
+10:59:18  GET /favicon.ico 404
+11:00:32  GET / 200
+11:00:32  GET /favicon.ico 404
+11:00:32  GET /tickets 200
+11:01:03  GET / 200
+11:01:03  GET /tickets 200
+11:01:06  GET / 200
+11:01:09  GET / 200
+11:01:09  GET /tickets 200
+11:02:58  GET / 200
+11:02:59  GET /favicon.ico 404
+11:02:59  GET /tickets 200
+11:04:11  POST /tickets 201
+11:19:39  GET / 200
+11:19:46  GET / 200
+11:20:58  GET / 200
+11:20:58  GET /tickets 200
+11:20:58  GET /favicon.ico 404
+11:21:06  GET / 200
+11:21:06  GET /tickets 200
+11:21:09  GET / 200
+11:21:09  GET /tickets 200
+11:21:25  GET / 200
+11:21:25  GET /apple-touch-icon.png 404
+11:21:26  GET /apple-touch-icon-precomposed.png 404
+11:23:25  GET /favicon.ico 404
+11:23:27  GET /favicon.png 404
+11:23:34  GET /tickets 200
+11:23:37  GET /tickets 200
+11:23:42  GET / 200
+11:23:42  GET /tickets 200
+11:23:42  GET /favicon.ico 404
+11:27:46  POST /tickets 201
+11:35:45  GET / 200
+11:35:46  GET /tickets 200
+11:37:30  POST /tickets 201
+
+--- test ticket of the team, not counted
+12:08:39  GET / 200
+12:08:50  GET / 200
+12:08:50  GET /tickets 200
+12:08:50  GET /favicon.ico 404
+12:11:03  POST /tickets 201
+
+--- P3
+12:13:55  GET / 200
+12:13:55  GET /tickets 200
+12:13:55  GET /favicon.ico 404
+12:14:27  GET / 200
+12:14:28  GET /tickets 200
+12:14:28  GET /favicon.ico 404
+12:15:22  POST /tickets 201
+
+--- P5
+12:23:57  GET / 200
+12:24:18  GET / 200
+12:24:18  GET /tickets 200
+12:26:41  GET / 200
+12:26:42  GET /favicon.ico 404
+12:26:42  GET /tickets 200
+12:27:30  POST /tickets 201
+
+--- P6
+12:44:17  GET / 200
+12:44:17  GET /tickets 200
+12:44:18  GET / 200
+12:44:18  GET /tickets 200
+12:44:50  POST /tickets 201
