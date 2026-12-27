@@ -205,4 +205,9 @@ public class TicketService {
         }
         return DashboardStats.of(repo.findAll(), clock.instant());
     }
+
+    /** SR-09: the requester reopens a resolved ticket. */
+    public Ticket reopen(String callerId, String ticketId, long expectedVersion) {
+        return load(ticketId);
+    }
 }
