@@ -13,10 +13,10 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** SR-16 (CHG-01): applying the escalation to a P3 ticket whose first response is due 8 h after T0. */
+/** SR-16 (CHG-01, CHG-02): applying the escalation to a P3 ticket whose first response is due 8 h after T0. */
 class EscalationOfTicketTest {
     private static final Instant DUE = Fixtures.T0.plus(Duration.ofHours(8));
-    private static final Instant FIRST_STEP = DUE.plus(Duration.ofHours(24)).plusSeconds(1);
+    private static final Instant FIRST_STEP = DUE.plus(Duration.ofHours(4)).plusSeconds(1);
     private static final Instant SECOND_STEP = FIRST_STEP.plus(Duration.ofHours(2));
 
     private static Ticket ticketIn(TicketStatus status) {

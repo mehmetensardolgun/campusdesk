@@ -9,7 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class EscalationPolicyTest {
     private static final Instant DUE = Instant.parse("2026-11-02T17:00:00Z");
-    private static final Duration FIRST_WAIT = Duration.ofHours(24);
+    private static final Duration FIRST_WAIT = Duration.ofHours(4);
 
     private static Instant after(Duration d) {
         return DUE.plus(d);
