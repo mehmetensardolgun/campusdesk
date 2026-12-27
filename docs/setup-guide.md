@@ -3,6 +3,9 @@
 This guide starts CampusDesk on a Windows 10 or 11 computer. Part A needs no programming knowledge.
 The first start downloads several hundred megabytes, so use a good internet connection.
 
+If you read this file in Notepad, you see the sign ` around some words and lines. It only marks what you have to type.
+Do not type the sign itself.
+
 ## Part A: start CampusDesk with Docker
 
 ### 1. Install Docker Desktop (skip this step if you have it)
@@ -22,7 +25,8 @@ Right-click the ZIP file and choose **Extract All**.
 ### 3. Start it
 
 1. Open the extracted folder. You are in the right place if you see the file `docker-compose.yml`.
-2. Click the address bar of the folder window, type `powershell` and press Enter. A blue or black window opens.
+2. Stay in this folder window (File Explorer, not the internet browser). Click the address bar at its top, where the name
+   of the folder is shown, type `powershell` and press Enter. A blue or black window opens.
 3. Type this line and press Enter:
 
    ```powershell
@@ -54,6 +58,7 @@ The version can differ. **CampusDesk is running.** The page for new tickets is a
 | What you see | What to do |
 |---|---|
 | The installation of Docker stops with `Virtual Machine Platform` ... `is not enabled` | Open the start menu, type `PowerShell`, right-click it and choose **Run as administrator**. Run `wsl --install --no-distribution`, restart the computer and start the installation of Docker again. |
+| The browser says that the page `powershell` cannot be reached | You typed the word into the internet browser. Type it into the address bar of the folder window, see step 3. |
 | `docker is not recognized` | Close the window and open a new one. If it stays, restart the computer. |
 | `failed to connect to the docker API` | Open Docker Desktop and wait for **Engine running**. |
 | Docker Desktop asks for a WSL update | Run `wsl --update` in PowerShell, then restart the computer. |
