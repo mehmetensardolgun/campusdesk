@@ -102,6 +102,7 @@ class TicketServiceOverdueDashboardTest {
     void alreadyFlaggedTicketIsNotFlaggedAgain() {
         Ticket t = add("T-1", Fixtures.REQ1, Priority.P3, TicketStatus.NEW);
         t.setOverdueFlagged(true);
+        repo.save(t);
         clock.advance(OVERDUE);
         assertEquals(0, service.runTimedRules());
         assertEquals(0, stored("T-1").getEvents().size());
