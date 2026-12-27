@@ -23,7 +23,8 @@ import org.junit.jupiter.api.io.TempDir;
 
 /** The scenarios of section 10 of the SRS, from the HTTP request to the file. The day starts at T0, 09:00. */
 class AcceptanceScenariosTest {
-    private static final String ADA = Fixtures.REQ1, CEM = Fixtures.AGT1, DENIZ = Fixtures.AGT2, ELIF = Fixtures.SUP;
+    private static final String ADA = Fixtures.REQ1, BEN = Fixtures.REQ2, CEM = Fixtures.AGT1, DENIZ = Fixtures.AGT2,
+            ELIF = Fixtures.SUP;
     private static final String NETWORK_DOWN = """
             {"title": "No network in lab 2", "description": "None of the computers in lab 2 has a connection.",
              "category": "NETWORK", "impact": "HIGH", "urgency": "HIGH"}""";
@@ -115,5 +116,49 @@ class AcceptanceScenariosTest {
         assertStatus("NEW", send("GET", "/tickets/T-0006", ADA, ""));
 
         assertStatus("ASSIGNED", assign(ELIF, "T-0006", DENIZ));
+    }
+
+    /** S-3 starts with a ticket that Cem resolved on Monday at 10:00. */
+    private String ticketResolvedAtTen() throws Exception {
+        String id = field("id", send("POST", "/tickets", ADA, NETWORK_DOWN));
+        assign(ELIF, id, CEM);
+        send("POST", "/tickets/" + id + "/start", CEM, "{\"version\": 1}");
+        clock.advance(Duration.ofHours(1));
+        assertStatus("RESOLVED", resolve(id, "Replaced the broken switch"));
+        return id;
+    }
+
+    /** Sends the version that the user sees, as the page does. */
+    private HttpResponse<String> change(String user, String ticket, String action, String fields) throws Exception {
+        String version = field("version", send("GET", "/tickets/" + ticket, ADA, ""));
+        return send("POST", "/tickets/" + ticket + "/" + action, user, "{" + fields + "\"version\": " + version + "}");
+    }
+
+    @Test
+    void s3TheProblemComesBack() throws Exception {
+        String id = ticketResolvedAtTen();
+
+        clock.advance(Duration.ofHours(24));
+        assertRefused("FORBIDDEN", change(BEN, id, "reopen", ""));
+        HttpResponse<String> reopened = change(ADA, id, "reopen", "");
+        assertStatus("IN_PROGRESS", reopened);
+        assertEquals(CEM, field("assigneeId", reopened));
+        assertEquals("1", field("reopenCount", reopened));
+
+        assertStatus("RESOLVED", change(CEM, id, "resolve", "\"note\": \"Replaced the second switch\", "));
+        clock.advance(Duration.ofHours(72)); // Exactly at the limit it is still allowed.
+        assertEquals("2", field("reopenCount", change(ADA, id, "reopen", "")));
+
+        assertStatus("RESOLVED", change(CEM, id, "resolve", "\"note\": \"Replaced the network cable\", "));
+        assertRefused("REOPEN_NOT_ALLOWED", change(ADA, id, "reopen", ""));
+        assertStatus("RESOLVED", send("GET", "/tickets/" + id, ADA, ""));
+    }
+
+    @Test
+    void s3OneSecondTooLate() throws Exception {
+        String id = ticketResolvedAtTen();
+        clock.advance(Duration.ofHours(72).plusSeconds(1));
+        assertRefused("REOPEN_NOT_ALLOWED", change(ADA, id, "reopen", ""));
+        assertStatus("RESOLVED", send("GET", "/tickets/" + id, ADA, ""));
     }
 }

@@ -35,6 +35,8 @@
   li { margin-bottom: 10px; padding: 14px 16px; overflow-wrap: anywhere; }
   li b { display: block; }
   li span { color: #56645f; font-size: 14px; }
+  li p { margin: 8px 0 0; }
+  li button { margin-top: 10px; padding: 8px 14px; font-size: 14px; }
 </style>
 </head>
 <body>
@@ -99,8 +101,41 @@
     const details = document.createElement('span');
     details.textContent = ticket.id + ' · ' + ticket.status + ' · Priority ' + ticket.priority;
     item.append(title, details);
+    if (ticket.status === 'RESOLVED' || ticket.status === 'CLOSED') {
+      const solution = document.createElement('p');
+      solution.textContent = 'Solution: ' + ticket.resolutionNote;
+      item.append(solution);
+    }
+    if (ticket.status === 'RESOLVED') {
+      item.append(reopenButton(ticket));
+    }
     byId('tickets').prepend(item);
     byId('empty').hidden = true;
+  }
+
+  function reopenButton(ticket) {
+    const button = document.createElement('button');
+    button.textContent = 'The problem is back, reopen';
+    button.addEventListener('click', async () => {
+      button.disabled = true;
+      try {
+        const response = await fetch('/tickets/' + ticket.id + '/reopen', {
+          method: 'POST',
+          headers: { 'X-User-Id': byId('user').value },
+          body: JSON.stringify({ version: ticket.version })
+        });
+        if (response.ok) {
+          loadTickets();
+        } else {
+          const answer = await response.json();
+          button.replaceWith('Not possible: ' + (answer.message || answer.error) + '.');
+        }
+      } catch (e) {
+        button.disabled = false;
+        show('error', 'CampusDesk cannot be reached. Please try again.');
+      }
+    });
+    return button;
   }
 
   form.addEventListener('submit', async event => {

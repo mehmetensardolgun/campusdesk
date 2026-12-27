@@ -19,7 +19,7 @@ import java.util.stream.Collectors;
 /** Translates the HTTP requests for tickets and the dashboard into calls of the TicketService. */
 public final class TicketApi {
     private static final Pattern TICKET = Pattern.compile("/tickets/([^/]+)");
-    private static final Pattern ACTION = Pattern.compile("/tickets/([^/]+)/(assign|start|resolve)");
+    private static final Pattern ACTION = Pattern.compile("/tickets/([^/]+)/(assign|start|resolve|reopen)");
 
     private final TicketService service;
     private final UserDirectory users;
@@ -88,6 +88,7 @@ public final class TicketApi {
         Ticket ticket = switch (action.group(2)) {
             case "assign" -> service.assign(userId, ticketId, input.get("assigneeId"), version(input));
             case "resolve" -> service.resolve(userId, ticketId, input.get("note"), version(input));
+            case "reopen" -> service.reopen(userId, ticketId, version(input));
             default -> service.startWork(userId, ticketId, version(input));
         };
         return new Response(200, TicketJson.write(ticket));
