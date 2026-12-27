@@ -1,7 +1,6 @@
 package com.campusdesk;
 
 import com.campusdesk.core.Category;
-import com.campusdesk.core.DashboardStats;
 import com.campusdesk.core.Level;
 import com.campusdesk.core.Priority;
 import com.campusdesk.core.Ticket;
@@ -55,7 +54,8 @@ public final class PerformanceCheck {
     private static boolean dashboard() throws Exception {
         TicketRepository tickets = new InMemoryTicketRepository();
         fill(tickets, 5000);
-        Action query = () -> DashboardStats.of(tickets.findAll(), Instant.now());
+        TicketService service = new TicketService(tickets, InMemoryUserDirectory.seed(), Clock.systemUTC());
+        Action query = () -> service.dashboard("u-agt-1");
         measure(query, WARM_UP);
         return report("NFR-01 dashboard, 5000 tickets", measure(query, 30), 500);
     }
