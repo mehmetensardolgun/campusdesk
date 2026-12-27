@@ -1,0 +1,1 @@
+The RED run (2026-12-27 01:50) used 10 tests that were missing in the RED commit f63f87b, which holds only two empty classes. The tests were committed later in a5b2644. So red.txt is from the real run, but it cannot be repeated from f63f87b. The commit messages say C24 by mistake, the cycle is C14.
