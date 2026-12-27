@@ -18,6 +18,9 @@ import com.campusdesk.core.SlaPolicy;
 import java.util.List;
 import com.campusdesk.core.AutoClosePolicy;
 import com.campusdesk.core.EscalationPolicy;
+import com.campusdesk.core.DashboardStats;
+import java.util.EnumMap;
+import java.util.OptionalDouble;
 /** Application service. C05 (SR-05) and C06 (SR-06). */
 public class TicketService {
 
@@ -178,5 +181,9 @@ public class TicketService {
             }
         }
         return changed;
+    }
+    public DashboardStats dashboard(String callerId) {
+        return new DashboardStats(new EnumMap<>(TicketStatus.class), new EnumMap<>(Priority.class),
+                0L, OptionalDouble.empty());
     }
 }
