@@ -3,7 +3,7 @@
 CampusDesk is an IT help desk for a campus. Students and staff report a problem as a ticket, a supervisor assigns it to
 an agent, and the agent solves it. The program derives the priority, watches the deadlines and closes solved tickets.
 
-Semester project in Software Engineering (instructor: Umut Dokmen), developed with Kanban and XP practices
+Semester project in Software Engineering (CSE4123, instructor: Asst. Prof. Didem Abidin), developed with Kanban and XP practices
 (test-driven development, refactoring, continuous integration, peer review).
 
 Team: Yunus Eren Kasikci, Mehmet Ensar Dolgun
