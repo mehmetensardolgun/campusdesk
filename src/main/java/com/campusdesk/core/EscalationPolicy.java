@@ -4,8 +4,8 @@ import java.time.Duration;
 import java.time.Instant;
 
 public final class EscalationPolicy {
-    /** SR-16: the first step comes after this time has passed since the first-response deadline. */
-    private static final Duration FIRST_WAIT = Duration.ofHours(24);
+    /** SR-16, CHG-02: the first step comes after this time has passed since the first-response deadline. */
+    private static final Duration FIRST_WAIT = Duration.ofHours(4);
     /** SR-16: after the first step there is one more step every two hours. */
     private static final Duration STEP = Duration.ofHours(2);
     private static final String EVENT_TYPE = "ESCALATED";
