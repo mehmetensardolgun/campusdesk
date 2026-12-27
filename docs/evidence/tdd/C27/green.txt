@@ -1,0 +1,57 @@
+﻿254f75b779d89680a16a8a632667873b531b93f1
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] ---------------------< com.campusdesk:campusdesk >----------------------
+[INFO] Building CampusDesk 1.0.0-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] Loaded 25085 auto-discovered prefixes for remote repository central (prefixes-central.txt)
+[INFO] 
+[INFO] --- jacoco:0.8.12:prepare-agent (prepare-agent) @ campusdesk ---
+[INFO] argLine set to -javaagent:C:\\Users\\Eren\\.m2\\repository\\org\\jacoco\\org.jacoco.agent\\0.8.12\\org.jacoco.agent-0.8.12-runtime.jar=destfile=C:\\Users\\Eren\\projects\\campusdesk\\target\\jacoco.exec
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ campusdesk ---
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ campusdesk ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 34 source files with javac [debug release 21] to target\classes
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ campusdesk ---
+[INFO] skip non existing resourceDirectory C:\Users\Eren\projects\campusdesk\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ campusdesk ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 30 source files with javac [debug release 21] to target\test-classes
+[INFO] 
+[INFO] --- surefire:3.2.5:test (default-test) @ campusdesk ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.campusdesk.TimerTest
+mvn : Ara 27, 2026 6:31:49 ÍS com.campusdesk.Timer runSafely
+At line:1 char:25
++ & { git rev-parse HEAD; mvn -B test "-Dtest=TimerTest" } 2>&1 | Tee-O ...
++                         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Ara 27, 2026 6:...Timer runSafely:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+SEVERE: timed run failed: java.lang.IllegalStateException
+Ara 27, 2026 6:31:49 ÍS com.campusdesk.Timer runSafely
+SEVERE: timed run failed: java.lang.IllegalStateException
+Ara 27, 2026 6:31:49 ÍS com.campusdesk.Timer runSafely
+SEVERE: timed run failed: java.lang.IllegalStateException
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.138 s -- in com.campusdesk.TimerTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  3.586 s
+[INFO] Finished at: 2026-12-27T18:31:50+03:00
+[INFO] ------------------------------------------------------------------------

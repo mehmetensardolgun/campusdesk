@@ -11,17 +11,23 @@ import java.io.IOException;
 import java.net.InetSocketAddress;
 import java.nio.file.Path;
 import java.time.Clock;
+import java.time.Duration;
 import java.util.Map;
 
 /** Starts CampusDesk. Environment: PORT (default 8080) and DATA_DIR, the folder of the ticket files (default data/tickets). */
 public final class App {
+    /** How often the time-based rules run: overdue flag, escalation and automatic closing. */
+    private static final Duration TIMED_RULES_INTERVAL = Duration.ofMinutes(1);
+
     private App() {}
 
     public static void main(String[] args) throws IOException {
         UserDirectory users = InMemoryUserDirectory.seed();
         TicketRepository tickets = new FileTicketRepository(dataFolder(System.getenv()));
-        TicketApi api = new TicketApi(new TicketService(tickets, users, Clock.systemUTC()), users);
-        WebServer server = WebServer.start(new InetSocketAddress(port(System.getenv())), version(), api);
+        TicketService service = new TicketService(tickets, users, Clock.systemUTC());
+        WebServer server =
+                WebServer.start(new InetSocketAddress(port(System.getenv())), version(), new TicketApi(service, users));
+        Timer.start(service::runTimedRules, TIMED_RULES_INTERVAL);
         System.out.println("CampusDesk " + version() + " is running on port " + server.port());
     }
 
