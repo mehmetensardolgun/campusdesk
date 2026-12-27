@@ -2,11 +2,11 @@
 
 | | |
 |---|---|
-| Version | 0.8 |
-| Status | Draft, waiting for the review by Mehmet Ensar Dolgun |
-| Date | 2026-12-25 (first draft 2026-12-24) |
+| Version | 1.0 |
+| Status | Baseline for the release 1.0.0. It counts as approved when Mehmet Ensar Dolgun has approved its pull request |
+| Date | 2026-12-27 (first draft 2026-12-24) |
 | Prepared by | Yunus Eren Kasikci. Text drafted with an AI tool (Claude Opus 5.6) from the sources below, see the AI usage log |
-| Sources | Our Jira cards CD-1 to CD-33, the AI-assisted starter guide `docs/tdd-playbook.md`, our code and tests |
+| Sources | Our Jira cards CD-1 to CD-38, the AI-assisted starter guide `docs/tdd-playbook.md`, our code and tests |
 
 We wrote this document while the project was already running, so some of the code is older than this text. The
 requirement IDs and the acceptance criteria are not new: they have been on our Jira board since the backlog was imported
@@ -65,7 +65,7 @@ The test users are invented, we do not store data of real people.
 
 Our client is simulated: the coordinator of a university IT unit who wants fewer lost requests and a fair workload for the
 agents. No real IT unit is involved. In the interview on 2026-12-25 this role was played by Yunus, a member of our team. A review of
-the rules by somebody outside the team is still open (CD-27).
+the rules by a student from outside the team followed on 2026-12-27 (CD-27).
 
 | Stakeholder | Goal | What they may decide | Contact |
 |---|---|---|---|
@@ -87,16 +87,21 @@ Goals that work against each other:
 
 ### 2.2 How we found the requirements
 
-We used two techniques:
+We used three techniques:
 
 1. **Document analysis:** we read Topic 4 of the course guide and the AI-assisted starter guide and turned them into the
    cards on our board.
 2. **Interview:** on 2026-12-25 Mehmet interviewed the simulated client, played by Yunus. The client confirmed the limit of 5
    (SR-06) and the rules for reopening (SR-09), and decided how the escalation works (SR-16). The notes are in
    `docs/evidence/interviews/2026-12-25-client-role-play.md`.
+3. **Review by an outside person:** see below.
 
 The interview changed our plan: we wanted to raise the priority once, as soon as the first-response deadline has passed. The
 client wants to wait 24 h first and then raise it step by step.
+
+On 2026-12-27 a student from outside the team reviewed seven of the rules (`docs/evidence/interviews/2026-12-27-rule-review.md`).
+The student found the 24 h much too long, for example on the day of an exam. Therefore the escalation now starts after 4 h
+(CHG-02). Nights and weekends in the deadlines and the merging of tickets about the same device were noted for later.
 
 ### 2.3 Use cases
 
@@ -208,6 +213,7 @@ stateDiagram-v2
 
 | Action | Who may do it |
 |---|---|
+| Create a ticket | Requester |
 | See a ticket | Its requester, all agents and supervisors |
 | Assign or reassign | Supervisor |
 | Start work, resolve, wait | The agent who has the ticket |
@@ -250,25 +256,27 @@ second change would silently overwrite the first.
 **SR-13 History.** Each successful change adds one entry: when, who, old status, new status, note. A rejected attempt
 leaves no entry.
 
-**SR-16 Escalation (change request CHG-01, decided on 2026-12-25, not implemented yet).** If nobody responds to an open
+**SR-16 Escalation (change requests CHG-01 and CHG-02).** If nobody responds to an open
 ticket, its priority goes up step by step:
 
 - After the first-response deadline the ticket is only flagged (SR-11).
-- More than 24 h after this deadline the priority goes up by one level, and then by one more level every 2 h.
+- More than 4 h after this deadline the priority goes up by one level, and then by one more level every 2 h. (24 h until
+  CHG-02)
 - P1 is the highest level, a P1 ticket stays P1.
 - As soon as an agent starts work, the escalation stops. The priority reached so far stays.
 - Both deadlines stay as they were calculated at the creation.
-- Each step adds an ESCALATED entry to the history.
+- Each step adds an ESCALATED entry to the history. The actor is SYSTEM.
+- If the program was switched off when a step was due, the next run makes up for it.
 
 Example: a P3 ticket was created on Monday at 09:00 and nobody has responded.
 
 | Time | Result |
 |---|---|
 | After Monday 17:00 | Flagged, still P3 |
-| After Tuesday 17:00 | P2 |
-| After Tuesday 19:00 | P1, no further change |
+| After Monday 21:00 | P2 |
+| After Monday 23:00 | P1, no further change |
 
-"After" means strictly after, as in SR-11: at exactly Tuesday 17:00:00 the ticket is still P3.
+"After" means strictly after, as in SR-11: at exactly Monday 21:00:00 the ticket is still P3.
 
 ### 3.4 Dashboard, storage and operation
 
@@ -285,15 +293,20 @@ the logs.
 
 ### 3.5 API and error codes
 
-Every request under `/tickets` names its user in the header `X-User-Id`. There is no password, the identity is only
+Every request under `/tickets` and `/dashboard` names its user in the header `X-User-Id`. There is no password, the identity is only
 simulated.
 
-| Address | Meaning | State on 2026-12-25 |
+| Address | Meaning | State on 2026-12-27 |
 |---|---|---|
 | `GET /health` | Health check | Works |
 | `POST /tickets/{id}/assign` | Assign or reassign | Works |
 | `POST /tickets/{id}/start` | Start work | Works |
-| `POST /tickets`, `GET /tickets/{id}` | Create and see a ticket | Planned |
+| `POST /tickets/{id}/resolve` | Resolve with a note | Works |
+| `POST /tickets/{id}/reopen` | Reopen a resolved ticket | Works |
+| `POST /tickets` | Create a ticket | Works |
+| `GET /tickets/{id}`, `GET /tickets` | See one ticket, list the tickets this user may see | Works |
+| `GET /dashboard` | Figures for agents and supervisors (SR-14) | Works |
+| `GET /` | Web page with the ticket form, the own tickets, their solution and a button to reopen them | Works |
 
 | Code | HTTP | When |
 |---|---|---|
@@ -354,38 +367,43 @@ starts with Docker Compose, and we can go back to an earlier version.
 |---|---|---|---|
 | One text file per ticket | Database | Nothing to install, easy to back up and to look into | The program loads all tickets into memory at the start, and only one running program may use the folder |
 | HTTP server of the JDK | A framework such as Spring Boot | No extra dependency, small image | We had to write the JSON and the routing ourselves |
-| Version number per ticket (SR-12, not finished) | Locking the ticket while somebody edits it | Nobody blocks a ticket by leaving the page open | The second person has to load the ticket again |
+| Version number per ticket (SR-12, the comparison is not in release 1.0.0) | Locking the ticket while somebody edits it | Nobody blocks a ticket by leaving the page open | The second person has to load the ticket again |
 
-## 6. Where we stand (2026-12-25)
+## 6. Where we stand (2026-12-27)
 
-"Rule only" means: written and tested, but a user cannot reach it yet.
+"Not in this release" means: planned and described here, but not implemented. The timed rules (SR-10, SR-11, SR-16) run at the
+start of the program and then every minute.
 
 | Requirement | Jira | Tests | State |
 |---|---|---|---|
-| SR-01 | CD-4, CD-31 | TicketValidatorTest | Rule only |
-| SR-02 | CD-2 | PriorityPolicyTest | Rule only |
-| SR-03 | CD-5 | SlaPolicyTest | Rule only |
-| SR-04 | CD-6 | TransitionPolicyTest | Used by assign and start, other steps open |
-| SR-05 | CD-7, CD-8, CD-19 | TicketServiceStartWorkTest, TicketServiceAssignTest, TicketApiTest | Done for assign and start, other actions open |
-| SR-06 | CD-8 | TicketServiceAssignTest, TicketApiTest | Done, review open |
-| SR-07 | CD-9 | | Open |
-| SR-08 | CD-10 | | Open |
-| SR-09 | CD-11 | | Open |
-| SR-10 | CD-16, CD-33 | AutoClosePolicyTest | Rule only |
-| SR-11 | CD-12, CD-33 | OverduePolicyTest | Rule only |
-| SR-12 | CD-13 | | Open |
-| SR-13 | CD-17 | | Entries are written for assign and start, test of the content open |
-| SR-14 | CD-15, CD-33 | DashboardStatsTest | Rule only |
+| SR-01 | CD-4, CD-31, CD-34 | TicketValidatorTest, TicketServiceCreateTest, TicketApiTest | Done |
+| SR-02 | CD-2, CD-34 | PriorityPolicyTest, TicketServiceCreateTest, TicketApiTest | Done |
+| SR-03 | CD-5, CD-34 | SlaPolicyTest, TicketServiceCreateTest | Done |
+| SR-04 | CD-6 | TransitionPolicyTest | Done, but waiting and cancelling are only in the table of allowed steps, no action uses them (SR-08, UR-02) |
+| SR-05 | CD-7, CD-8, CD-9, CD-19, CD-34, CD-35 | TicketServiceCreateTest, TicketServiceReadTest, TicketServiceAssignTest, TicketServiceStartWorkTest, TicketServiceResolveTest, TicketServiceReopenTest, TicketServiceOverdueDashboardTest, TicketApiTest | Done for all actions of this release |
+| SR-06 | CD-8 | TicketServiceAssignTest, TicketApiTest | Done for one request at a time, see NFR-04 |
+| SR-07 | CD-9 | TicketServiceResolveTest, TicketApiTest | Done |
+| SR-08 | CD-10 | | Not in this release |
+| SR-09 | CD-11, CD-19 | ReopenPolicyTest, TicketServiceReopenTest, TicketApiTest, AcceptanceScenariosTest | Done |
+| SR-10 | CD-16, CD-33 | AutoClosePolicyTest, TicketServiceTimedRulesTest, TimerTest | Done |
+| SR-11 | CD-12, CD-33 | OverduePolicyTest, TicketServiceOverdueDashboardTest | Done |
+| SR-12 | CD-13 | | Not in this release. The version is stored and goes up, but an old version is not refused |
+| SR-13 | CD-17 | TicketHistoryTest, TicketServiceReopenTest | Done |
+| SR-14 | CD-15, CD-33, CD-19 | DashboardStatsTest, TicketServiceOverdueDashboardTest, TicketApiTest | Done through the API, there is no page for it |
 | SR-15 | CD-18 | FileTicketRepositoryTest, InMemoryTicketRepositoryTest | Done |
-| SR-16 | CD-24 | | Decided, not implemented |
+| SR-16 | CD-24, CD-36, CD-33 | EscalationPolicyTest, EscalationOfTicketTest, TicketServiceTimedRulesTest | Done |
 | SR-17 | CD-20 | WebServerTest, AppTest | Done |
-| SR-18 | CD-20 | WebServerTest, TicketApiTest | Done for the existing addresses |
-| NFR-05 | CD-19 | TicketApiTest | Done for the existing addresses |
-| NFR-06, DR-02 | CD-23, CD-29 | CI job `package`, `docs/evidence/deployment` | Package done, independent installation open |
+| SR-18 | CD-20 | WebServerTest, TicketApiTest | Done |
+| NFR-05 | CD-19 | TicketApiTest | Done |
+| NFR-06, DR-02 | CD-23, CD-29 | CI job `package`, `docs/evidence/deployment` | Done: started by a person without programming knowledge in 7 minutes with one hint, see `docs/evidence/installation` |
 | NFR-07 | CD-1 | JaCoCo | Done |
-| UR-01, UR-07, NFR-03 | CD-19, CD-21, CD-28 | | Open |
-| UR-02 | CD-22 | | Open |
-| NFR-01, NFR-02, NFR-04 | CD-25, CD-14 | | Open |
+| UR-01 | CD-19, CD-21 | TicketApiTest, WebServerTest | Done, pictures in `docs/evidence/web-page` |
+| UR-07, NFR-03 | CD-21, CD-28 | Trial with volunteers, `docs/evidence/usability` | Done, 6 of 6 people within 120 s |
+| UR-05 | CD-11, CD-38 | AcceptanceScenariosTest (S-3) | Done, also on the web page |
+| UR-02 | CD-22 | | Not in this release |
+| NFR-01 | CD-25, CD-33 | `docs/evidence/performance` | Done, 95% within 1.4 ms |
+| NFR-02 | CD-25 | `docs/evidence/performance` | Done, 95% within 44.3 ms |
+| NFR-04 | CD-14 | | Not in this release |
 
 ## 7. Older references
 
@@ -404,15 +422,15 @@ Some cards, comments and logs refer to an earlier text. This is what they mean h
 |---|---|---|
 | 1 | May a supervisor start work on a ticket? | No, only the agent who has it |
 | 2 | What is the average resolution time if nothing is resolved yet? | We show nothing. A 0 would look as if everything was solved at once |
-| 3 | A title is stored with its spaces, and 10 spaces count as a description | Confirmed by Mehmet. Our suggestion to trim the title before saving is open |
+| 3 | Are spaces at the ends stored? | The title is stored without them (CD-34). The description is stored as typed, so 10 spaces count as a description. Confirmed by Mehmet |
 | 4 | Do the deadlines stop while a ticket waits for the requester? | No, they continue |
-| 5 | Does reopening delete the resolution time? This changes the average and the automatic closing | Proposal: the ticket loses it, otherwise an open ticket would count as resolved in the average. The old time stays in the history. To be confirmed in CD-11 |
+| 5 | Does reopening delete the resolution time? This changes the average and the automatic closing | Yes, the ticket loses it, otherwise an open ticket would count as resolved in the average. The old time stays in the history. Confirmed by Mehmet on 2026-12-27 |
 | 6 | What happens to a P1 ticket in an escalation? | It stays P1. Decided in the interview on 2026-12-25 |
-| 7 | Creating a ticket has no Jira card of its own | Agreed on 2026-12-25: Mehmet implements it and opens the card |
-| 8 | Which open requirements will be part of the release? | Proposal: creating, assigning, resolving and reopening with their tests, and CHG-01. If time runs out, we first drop the test with 50 assignments at once (CD-14). To be confirmed by both of us |
-| 9 | Are the priorities in section 12 right? | Proposal by Yunus, to be confirmed by Mehmet |
-| 10 | Has a client confirmed the rules? | SR-06, SR-09 and SR-16 were confirmed or decided by the simulated client, played by a team member. A review from outside the team is open |
-| 11 | What if the program was switched off when an escalation step was due? | Proposal: the level is calculated from the time, so the missed steps are made up for in the next run. To be confirmed in CD-24 |
+| 7 | Creating a ticket had no Jira card of its own | Closed: CD-34, done on 2026-12-25 |
+| 8 | Which open requirements will be part of the release? | Creating, assigning, resolving and reopening with their tests, CHG-01 and CHG-02, the timed rules and the dashboard. SR-08, SR-12, NFR-04 and UR-02 are not in release 1.0.0. The test with 50 assignments at once (CD-14) was the first one to drop, because it is not urgent. Agreed on 2026-12-27 |
+| 9 | Are the priorities in section 12 right? | Proposed by Yunus, confirmed by Mehmet on 2026-12-27 |
+| 10 | Has a client confirmed the rules? | SR-06, SR-09 and SR-16 were confirmed or decided by the simulated client, played by a team member. A student from outside the team reviewed seven rules on 2026-12-27, which led to CHG-02 |
+| 11 | What if the program was switched off when an escalation step was due? | The missed steps are made up for in the next run (CD-24) |
 
 Closed since the first draft: Mehmet compared the transitions with the diagram of the earlier text on 2026-12-24 (comment
 on CD-6). They match; the two reassignment arrows were added here.
@@ -466,7 +484,7 @@ active (SR-06); the diagram cannot show this. The events belong to the ticket an
 code a ticket keeps only the IDs of the users, not the objects.
 
 The rules themselves (`PriorityPolicy`, `SlaPolicy`, `TransitionPolicy`, `OverduePolicy`, `AutoClosePolicy`) have no data of
-their own, so we left them out. The service will get more methods when the open cards are finished.
+their own, so we left them out.
 
 ### 9.2 Sequence: an agent starts work (SR-04, SR-05)
 
@@ -514,18 +532,19 @@ the assignment in the code (CD-8) can also change the agent of a ticket that is 
 
 ## 10. Scenarios
 
-"Open" means that this step is not implemented on 2026-12-25.
+S-1, S-2 and S-3 also run as automatic tests over HTTP (`AcceptanceScenariosTest`). The closing after 72 h in S-1 and the points
+"At the same time" are not part of these tests.
 
 ### S-1 From the report to the closed ticket
 
 - **Start:** Ada is a requester, Elif a supervisor, Cem an agent with 2 active tickets.
 - **Normal flow:**
   1. Ada reports at 09:00 that the network in her lab is down, impact HIGH, urgency HIGH. The ticket is NEW and P1, first
-     response until 10:00, resolution until 13:00. (open)
+     response until 10:00, resolution until 13:00.
   2. Elif assigns it to Cem at 09:10. It is ASSIGNED.
   3. Cem starts at 09:20. It is IN_PROGRESS, and the first response is on time.
-  4. Cem resolves it at 11:00 with the note "Replaced the broken switch". It is RESOLVED. (open)
-  5. Ada does nothing. After more than 72 h the system closes it. (rule tested, not connected yet)
+  4. Cem resolves it at 11:00 with the note "Replaced the broken switch". It is RESOLVED.
+  5. Ada does nothing. After more than 72 h the system closes it.
 - **Exceptions:** The title is too short: `VALIDATION_ERROR`, nothing is stored. Deniz tries to start Cem's ticket:
   `FORBIDDEN`. Cem writes only "Done": `VALIDATION_ERROR`, the ticket stays IN_PROGRESS.
 - **At the same time:** Another requester can submit a ticket, the two do not influence each other.
@@ -539,10 +558,10 @@ the assignment in the code (CD-8) can also change the agent of a ticket that is 
 - **Exceptions:** Elif assigns T-0006 to Ada: `VALIDATION_ERROR`, because Ada is not an agent. Ada tries to assign it:
   `FORBIDDEN`.
 - **At the same time:** Two supervisors each give Cem another ticket in the same moment. Today both requests can see 4 active
-  tickets, both are accepted and Cem ends up with 6. This is a race condition; NFR-04 forbids it. (open, CD-14)
+  tickets, both are accepted and Cem ends up with 6. This is a race condition; NFR-04 forbids it. (known limit of this release, CD-14)
 - **End:** Cem has T-0005 and 5 active tickets, Deniz has T-0006.
 
-### S-3 The problem comes back (open, CD-11)
+### S-3 The problem comes back
 
 - **Start:** Ada's ticket was resolved on Monday at 10:00 and has never been reopened.
 - **Normal flow:** On Tuesday the problem is back. Ada reopens the ticket. It is IN_PROGRESS again, still with Cem, and the
@@ -563,13 +582,13 @@ the assignment in the code (CD-8) can also change the agent of a ticket that is 
 | Purpose | A supervisor gives a ticket to an agent or changes the agent |
 | Inputs | Caller, ticket ID, ID of the new agent, version of the ticket the caller has seen |
 | Precondition | The ticket is NEW, ASSIGNED or IN_PROGRESS |
-| Steps | 1. Load the ticket. 2. Check that the caller is a supervisor. 3. Compare the version (open, CD-13). 4. Check the status. 5. Check that the new person is an agent. 6. Count the active tickets of this agent, without this ticket if the agent already has it, because then no new work is added. 7. Save |
+| Steps | 1. Load the ticket. 2. Check that the caller is a supervisor. 3. Compare the version (not in this release, CD-13). 4. Check the status. 5. Check that the new person is an agent. 6. Count the active tickets of this agent, without this ticket if the agent already has it, because then no new work is added. 7. Save |
 | Result | The ticket has the new agent, its version is one higher and it has one more history entry. NEW becomes ASSIGNED, the other statuses stay |
-| Errors, in this order | `NOT_FOUND`, `FORBIDDEN`, `CONFLICT` (open), `INVALID_TRANSITION`, `VALIDATION_ERROR`, `WORKLOAD_LIMIT` |
+| Errors, in this order | `NOT_FOUND`, `FORBIDDEN`, `CONFLICT` (not in this release), `INVALID_TRANSITION`, `VALIDATION_ERROR`, `WORKLOAD_LIMIT` |
 | After an error | Nothing has changed |
 | Boundary | With 4 active tickets the fifth is accepted, with 5 the sixth is refused |
 
-### FS-2 Reopen a ticket (open, CD-11)
+### FS-2 Reopen a ticket
 
 | Field | Content |
 |---|---|
@@ -577,9 +596,9 @@ the assignment in the code (CD-8) can also change the agent of a ticket that is 
 | Purpose | The requester says that the solution did not help |
 | Inputs | Caller, ticket ID, version of the ticket the caller has seen |
 | Precondition | The ticket is RESOLVED |
-| Steps | 1. Load the ticket. 2. Check that the caller is its requester. 3. Compare the version. 4. Check the status. 5. Check the 72 h and the number of reopenings. 6. Save |
-| Result | The ticket is IN_PROGRESS, the number of reopenings and the version are one higher, one more history entry |
-| Errors, in this order | `NOT_FOUND`, `FORBIDDEN`, `CONFLICT`, `INVALID_TRANSITION`, `REOPEN_NOT_ALLOWED` |
+| Steps | 1. Load the ticket. 2. Check that the caller is its requester. 3. Compare the version (not in this release, CD-13). 4. Check the status. 5. Check the 72 h and the number of reopenings. 6. Save |
+| Result | The ticket is IN_PROGRESS, the number of reopenings and the version are one higher, one more history entry. The resolution time is removed, the deadlines stay |
+| Errors, in this order | `NOT_FOUND`, `FORBIDDEN`, `CONFLICT` (not in this release), `INVALID_TRANSITION`, `REOPEN_NOT_ALLOWED` |
 | After an error | Nothing has changed |
 | Boundary | Exactly 72 h after the resolution is allowed, one second later is not. The second reopening is allowed, the third is not |
 
@@ -597,9 +616,10 @@ The conditions of FS-2 as a decision table (DT-2). The status is RESOLVED in all
 - **Type:** U = user level, S = system level; F = functional, N = non-functional.
 - **Source:** G4 = Topic 4 of the course guide, G = another part of the course guide, B = our backlog, based on the
   AI-assisted starter guide. "Domain" marks rules that come from the work of a help desk.
-- **Priority:** M = must be in the release, S = should be, C = could be. This is a proposal by Yunus, Mehmet has not confirmed
-  it yet.
-- **Version:** SR-16 is in version 2, its rule was changed in the interview on 2026-12-25. All others are in version 1.
+- **Priority:** M = must be in the release, S = should be, C = could be. Proposed by Yunus,
+  confirmed by Mehmet on 2026-12-27.
+- **Version:** SR-16 is in version 3, its rule was changed on 2026-12-25 (CHG-01) and on 2026-12-27 (CHG-02). All others are
+  in version 1.
 - **Status and tests** are in section 6, the **acceptance criteria** are on the Jira cards named there.
 
 | ID | Type | Source | Reason | Priority | Depends on | Verified by |
@@ -669,14 +689,18 @@ The conditions of FS-2 as a decision table (DT-2). The status is RESOLVED in all
 | 0.6 | 2026-12-25 | Proposals for points 5, 6 and 8 in section 8, based on answers by Mehmet and corrected with the AI tool; priorities of UR-05, SR-09 and SR-16 raised |
 | 0.7 | 2026-12-25 | S-2 rewritten and step 6 of FS-1 explained from the answers by Mehmet, corrected with the AI tool |
 | 0.8 | 2026-12-25 | Interview with the simulated client added, SR-16 decided, CHG-01 updated |
+| 0.9 | 2026-12-27 | State of the work, API table and permissions updated. Remarks by Mehmet: the title is stored without spaces at the ends, the status table was out of date. Points 5, 8 and 9 in section 8 answered by Mehmet. Outside review, CHG-02, results of the trials |
+| 1.0 | 2026-12-27 | Reopening, timed rules and dashboard are connected. State of every requirement for release 1.0.0, client acceptance (CD-38) |
 
-There is no approved baseline yet. It will be version 1.0, after the review by Mehmet and a review by somebody outside the team.
+Version 1.0 is the first baseline. Seven of the rules were reviewed by a person outside the team (version 0.9), not the whole
+document.
 
 ### 14.2 Requested changes of requirements
 
 | ID | Requested by | Reason | Affects | Impact | Decision | Implementation |
 |---|---|---|---|---|---|---|
-| CHG-01 | Change challenge of Topic 4 in the course guide, details from the simulated client | A flag alone does not help if nobody looks at it | SR-11, SR-13, SR-16 | New rule and new history entry. Tests that expect an unchanged priority of an overdue ticket must be checked and replaced where they contradict SR-16 | Accepted on 2026-12-25 by the simulated client (Yunus). First plan (one step, at once, new deadline) replaced by: 24 h, then one step every 2 h, deadlines unchanged | Not started (CD-24) |
+| CHG-01 | Change challenge of Topic 4 in the course guide, details from the simulated client | A flag alone does not help if nobody looks at it | SR-11, SR-13, SR-16 | New rule and new history entry. Tests that expect an unchanged priority of an overdue ticket must be checked and replaced where they contradict SR-16 | Accepted on 2026-12-25 by the simulated client (Yunus). First plan (one step, at once, new deadline) replaced by: 24 h, then one step every 2 h, deadlines unchanged | CD-24 (C14, C14b), PR #14. Connected in CD-33 (C33), PR #17, and by the timer (C27), PR #18 |
+| CHG-02 | P3, a student from outside the team, in the review of the rules (CD-27) | Waiting another 24 h after a missed first response is much too long, for example on the day of an exam | SR-16 | One constant and two test classes. More tickets reach P1 on the same day | Accepted on 2026-12-27 by Yunus and Mehmet. The student named no number, the 4 h were chosen by the team | CD-36 (C26), PR #15 |
 
 CD-31 is not in this table. There the code measured the title in the wrong way and was corrected, the requirement itself did
 not change.

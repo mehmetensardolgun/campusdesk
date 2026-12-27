@@ -16,7 +16,7 @@ With Docker Desktop, in this folder:
 docker compose up --build -d --wait
 ```
 
-Then open http://localhost:8080/health. The full guide, also for people who do not program, is
+Then open http://localhost:8080. The full guide, also for people who do not program, is
 [docs/setup-guide.md](docs/setup-guide.md).
 
 ## Build and test it
@@ -33,10 +33,10 @@ The build fails if a test fails or if less than 80% of the lines in the packages
 
 | Folder | Content |
 |---|---|
-| `src/main/java/com/campusdesk/core` | Business rules without any technology: priority, deadlines, transitions, overdue, automatic closing, dashboard figures |
+| `src/main/java/com/campusdesk/core` | Business rules without any technology: priority, deadlines, transitions, overdue, automatic closing, escalation, reopening, dashboard figures |
 | `.../service` | `TicketService`: checks permissions and rules and stores the result |
 | `.../persistence` | Storage of the tickets, in memory or one file per ticket |
-| `.../web` | HTTP server and REST API |
+| `.../web` | HTTP server, REST API and the web page |
 | `docs` | Requirements, guides and evidence |
 | `scripts` | Rollback rehearsal |
 
@@ -44,6 +44,7 @@ The build fails if a test fails or if less than 80% of the lines in the packages
 
 | Document | Place |
 |---|---|
+| Final report | [docs/final-report.md](docs/final-report.md) |
 | Requirements | [docs/srs](docs/srs) |
 | Evidence index | [docs/evidence/index.md](docs/evidence/index.md) |
 | Real test output of every TDD cycle | [docs/evidence/tdd](docs/evidence/tdd) |

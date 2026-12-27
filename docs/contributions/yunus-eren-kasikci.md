@@ -30,14 +30,15 @@ to 4 h.
 | CD-24 | Applying the escalation to a ticket. The number of steps was written by Mehmet | C14b, PR #14 |
 | CD-36 | Change request CHG-02: escalation after 4 h instead of 24 h | C26, PR #15 |
 | CD-18 | Storage in files, survives a restart | C15, C15b |
-| CD-20, CD-19 | Health check, safe log, REST API | C16, C17, C18, C21, C24, C25, PR #2, #3, #7, #9 |
-| CD-21 | Web page | C22, C25, PR #5, #9 |
+| CD-20, CD-19 | Health check, safe log, REST API, timer for the rules that depend on the time | C16, C17, C18, C21, C24, C25, C27, C29, C30, PR #2, #3, #7, #9, #18, #20, #23 |
+| CD-21, CD-38 | Web page, solution and button to reopen | C22, C25, PR #5, #9, #23 |
+| CD-37 | Acceptance scenarios S-1 to S-3 as tests | PR #16, #23 |
 | CD-17 | Test of the ticket history | PR #10 |
 | CD-23 | Docker package, setup guide, rollback rehearsal | `docs/evidence/deployment` |
-| CD-25 | Performance measurement | PR #6, `docs/evidence/performance` |
+| CD-25 | Performance measurement | PR #6, #21, `docs/evidence/performance` |
 | CD-27, CD-28, CD-29 | Outside review of the rules, trial with six volunteers, independent installation | PR #12, #13 |
-| Requirements | SRS (first version and updates), played the simulated client in the interview | PR #1 |
-| Reviews for Mehmet | CD-2, CD-4, CD-5, CD-6, CD-7, CD-8, CD-31, CD-34, PR #4, PR #8, C14 in PR #14 | `docs/templates/review_log.md` |
+| Requirements | SRS (first version and updates), final report, played the simulated client in the interview and in the acceptance | PR #1, `docs/evidence/interviews` |
+| Reviews for Mehmet | CD-2, CD-4, CD-5, CD-6, CD-7, CD-8, CD-31, CD-34, PR #4, #8, #17, #19, #22, C14 in PR #14 | `docs/templates/review_log.md` |
 | Diagnosis | Found with the AI tool that the coverage gate never failed (D-04) and that two classes were in the wrong folder (D-03) | `docs/templates/defect_log.md` |
 
 The cycles (C..) are in `docs/evidence/tdd`, the first line of each file names the commit.
