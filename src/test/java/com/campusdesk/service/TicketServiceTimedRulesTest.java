@@ -17,7 +17,7 @@ import org.junit.jupiter.api.Test;
 class TicketServiceTimedRulesTest {
     private static final Instant FIRST_DUE = Fixtures.T0.plus(Duration.ofHours(8));
     private static final Instant RESOLUTION_DUE = Fixtures.T0.plus(Duration.ofHours(72));
-    private static final Duration FIRST_STEP = Duration.ofHours(32).plusSeconds(1);
+    private static final Duration FIRST_STEP = Duration.ofHours(12).plusSeconds(1);
     private static final Duration AFTER_72H = Duration.ofHours(72).plusSeconds(1);
 
     private final MutableClock clock = new MutableClock(Fixtures.T0);
