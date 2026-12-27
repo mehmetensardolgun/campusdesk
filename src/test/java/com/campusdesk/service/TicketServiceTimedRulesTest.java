@@ -32,6 +32,9 @@ class TicketServiceTimedRulesTest {
         if (status == TicketStatus.RESOLVED) {
             t.setResolvedAt(Fixtures.T0);
         }
+        if (status == TicketStatus.IN_PROGRESS) {
+            t.setFirstResponseAt(Fixtures.T0.plusSeconds(60));
+        }
         repo.save(t);
         return t;
     }

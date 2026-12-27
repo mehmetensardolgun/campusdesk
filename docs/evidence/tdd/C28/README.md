@@ -1,0 +1,1 @@
+﻿In the RED commit 9aa6b50 the test alreadyFlaggedTicketIsNotFlaggedAgain set the flag after saving the ticket (the repository stores copies), so it passed by accident, and the IN_PROGRESS test ticket of TicketServiceTimedRulesTest (C33) had no first response; both were corrected in commit 77ae46d before the GREEN commit 6ed440b.
