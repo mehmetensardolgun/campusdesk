@@ -1,6 +1,7 @@
 package com.campusdesk.web;
 
 import com.campusdesk.core.Category;
+import com.campusdesk.core.DashboardStats;
 import com.campusdesk.core.DeskException;
 import com.campusdesk.core.ErrorCode;
 import com.campusdesk.core.Level;
@@ -10,11 +11,12 @@ import com.campusdesk.service.TicketService;
 import com.campusdesk.service.UserDirectory;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.OptionalDouble;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
-/** Translates HTTP requests under /tickets into calls of the TicketService. */
+/** Translates the HTTP requests for tickets and the dashboard into calls of the TicketService. */
 public final class TicketApi {
     private static final Pattern TICKET = Pattern.compile("/tickets/([^/]+)");
     private static final Pattern ACTION = Pattern.compile("/tickets/([^/]+)/(assign|start|resolve)");
@@ -40,6 +42,9 @@ public final class TicketApi {
             if (method.equals("GET") && path.equals("/tickets")) {
                 return new Response(200, list(userId));
             }
+            if (method.equals("GET") && path.equals("/dashboard")) {
+                return new Response(200, dashboard(userId));
+            }
             return change(method, path, userId, body);
         } catch (DeskException e) {
             Map<String, Object> error = new LinkedHashMap<>();
@@ -51,6 +56,18 @@ public final class TicketApi {
 
     private String list(String userId) {
         return service.list(userId).stream().map(TicketJson::write).collect(Collectors.joining(",", "[", "]"));
+    }
+
+    /** One flat object: a count for every status and priority, the overdue tickets and the average time. */
+    private String dashboard(String userId) {
+        DashboardStats stats = service.dashboard(userId);
+        Map<String, Object> figures = new LinkedHashMap<>();
+        stats.byStatus().forEach((status, count) -> figures.put(status.name(), count));
+        stats.byPriority().forEach((priority, count) -> figures.put(priority.name(), count));
+        figures.put("overdue", stats.overdueCount());
+        OptionalDouble average = stats.averageResolutionHours();
+        figures.put("averageResolutionHours", average.isPresent() ? average.getAsDouble() : null);
+        return Json.write(figures);
     }
 
     /** The requests that create or change a ticket. */
