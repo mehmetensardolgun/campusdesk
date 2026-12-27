@@ -128,11 +128,28 @@
     }
   });
 
-  byId('user').addEventListener('change', () => {
+  async function loadTickets() {
+    const user = byId('user').value;
     byId('tickets').replaceChildren();
     byId('empty').hidden = false;
+    try {
+      const response = await fetch('/tickets', { headers: { 'X-User-Id': user } });
+      const tickets = await response.json();
+      if (response.ok && user === byId('user').value) {
+        byId('tickets').replaceChildren();
+        // The oldest first, because addToList puts each ticket on top.
+        tickets.sort((a, b) => a.createdAt < b.createdAt ? -1 : 1).forEach(addToList);
+      }
+    } catch (e) {
+      show('error', 'Your tickets could not be loaded. Please reload the page.');
+    }
+  }
+
+  byId('user').addEventListener('change', () => {
     show('', '');
+    loadTickets();
   });
+  loadTickets();
 </script>
 </body>
 </html>

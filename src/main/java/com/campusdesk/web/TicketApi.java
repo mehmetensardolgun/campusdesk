@@ -12,9 +12,11 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 /** Translates HTTP requests under /tickets into calls of the TicketService. */
 public final class TicketApi {
+    private static final Pattern TICKET = Pattern.compile("/tickets/([^/]+)");
     private static final Pattern ACTION = Pattern.compile("/tickets/([^/]+)/(assign|start|resolve)");
 
     private final TicketService service;
@@ -30,6 +32,29 @@ public final class TicketApi {
         if (userId == null || users.find(userId).isEmpty()) {
             return Response.error(401, "UNAUTHENTICATED");
         }
+        try {
+            Matcher ticket = TICKET.matcher(path);
+            if (method.equals("GET") && ticket.matches()) {
+                return new Response(200, TicketJson.write(service.get(userId, ticket.group(1))));
+            }
+            if (method.equals("GET") && path.equals("/tickets")) {
+                return new Response(200, list(userId));
+            }
+            return change(method, path, userId, body);
+        } catch (DeskException e) {
+            Map<String, Object> error = new LinkedHashMap<>();
+            error.put("error", e.getCode().name());
+            error.put("message", e.getMessage());
+            return new Response(e.getCode().httpStatus(), Json.write(error));
+        }
+    }
+
+    private String list(String userId) {
+        return service.list(userId).stream().map(TicketJson::write).collect(Collectors.joining(",", "[", "]"));
+    }
+
+    /** The requests that create or change a ticket. */
+    private Response change(String method, String path, String userId, String body) {
         boolean create = path.equals("/tickets");
         Matcher action = ACTION.matcher(path);
         if (!create && !action.matches()) {
@@ -38,24 +63,17 @@ public final class TicketApi {
         if (!method.equals("POST")) {
             return Response.error(405, "METHOD_NOT_ALLOWED");
         }
-        try {
-            Map<String, String> input = read(body);
-            if (create) {
-                return new Response(201, TicketJson.write(service.create(userId, newTicket(input))));
-            }
-            String ticketId = action.group(1);
-            Ticket ticket = switch (action.group(2)) {
-                case "assign" -> service.assign(userId, ticketId, input.get("assigneeId"), version(input));
-                case "resolve" -> service.resolve(userId, ticketId, input.get("note"), version(input));
-                default -> service.startWork(userId, ticketId, version(input));
-            };
-            return new Response(200, TicketJson.write(ticket));
-        } catch (DeskException e) {
-            Map<String, Object> error = new LinkedHashMap<>();
-            error.put("error", e.getCode().name());
-            error.put("message", e.getMessage());
-            return new Response(e.getCode().httpStatus(), Json.write(error));
+        Map<String, String> input = read(body);
+        if (create) {
+            return new Response(201, TicketJson.write(service.create(userId, newTicket(input))));
         }
+        String ticketId = action.group(1);
+        Ticket ticket = switch (action.group(2)) {
+            case "assign" -> service.assign(userId, ticketId, input.get("assigneeId"), version(input));
+            case "resolve" -> service.resolve(userId, ticketId, input.get("note"), version(input));
+            default -> service.startWork(userId, ticketId, version(input));
+        };
+        return new Response(200, TicketJson.write(ticket));
     }
 
     private static Map<String, String> read(String body) {
