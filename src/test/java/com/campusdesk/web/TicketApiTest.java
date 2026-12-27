@@ -2,6 +2,7 @@ package com.campusdesk.web;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 import com.campusdesk.core.Category;
 import com.campusdesk.core.Level;
@@ -23,6 +24,7 @@ import java.net.http.HttpResponse;
 import java.net.http.HttpResponse.BodyHandlers;
 import java.time.Duration;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.logging.Handler;
@@ -276,5 +278,28 @@ class TicketApiTest {
         HttpResponse<String> response = send("GET", "/tickets", Fixtures.REQ1, "");
         assertEquals(200, response.statusCode());
         assertEquals("[" + TicketJson.write(repo.findById("T-0001").orElseThrow()) + "]", response.body());
+    }
+
+    @Test
+    void agentSeesTheDashboard() throws Exception {
+        newTicket();
+        HttpResponse<String> response = send("GET", "/dashboard", Fixtures.AGT1, "");
+        assertEquals(200, response.statusCode());
+        Map<String, String> figures = Json.read(response.body());
+        assertEquals("1", figures.get("NEW"));
+        assertEquals("0", figures.get("CLOSED"));
+        assertEquals("1", figures.get("P3"));
+        assertEquals("0", figures.get("overdue"));
+        assertNull(figures.get("averageResolutionHours"));
+    }
+
+    @Test
+    void requesterMayNotSeeTheDashboard() throws Exception {
+        assertError(403, "FORBIDDEN", send("GET", "/dashboard", Fixtures.REQ1, ""));
+    }
+
+    @Test
+    void dashboardWithoutUserIsRejected() throws Exception {
+        assertError(401, "UNAUTHENTICATED", send("GET", "/dashboard", null, ""));
     }
 }
