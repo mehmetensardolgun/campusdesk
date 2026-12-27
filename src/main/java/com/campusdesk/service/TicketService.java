@@ -16,6 +16,8 @@ import com.campusdesk.core.Priority;
 import com.campusdesk.core.PriorityPolicy;
 import com.campusdesk.core.SlaPolicy;
 import java.util.List;
+import com.campusdesk.core.AutoClosePolicy;
+import com.campusdesk.core.EscalationPolicy;
 /** Application service. C05 (SR-05) and C06 (SR-06). */
 public class TicketService {
 
@@ -162,5 +164,19 @@ public class TicketService {
 
     private static boolean canView(User caller, Ticket ticket) {
         return caller.role() != Role.REQUESTER || ticket.getRequesterId().equals(caller.id());
+    }
+        /** Applies the time-based rules (SR-10 auto-close, SR-16 escalation); returns how many tickets changed. */
+    public int runTimedRules() {
+        Instant now = clock.instant();
+        int changed = 0;
+        for (Ticket ticket : repo.findAll()) {
+            boolean escalated = EscalationPolicy.escalateIfDue(ticket, now);
+            boolean closed = AutoClosePolicy.closeIfDue(ticket, now);
+            if (escalated || closed) {
+                repo.save(ticket);
+                changed++;
+            }
+        }
+        return changed;
     }
 }
